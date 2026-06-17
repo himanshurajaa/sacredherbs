@@ -75,6 +75,38 @@
       {%- endif -%}
 
       <div class="grid">
+        {%- comment -%} Mobile-only: product title + badges above the image gallery {%- endcomment -%}
+        {%- if product.template_suffix == 'new-pdp-design' and isModal != true -%}
+          <div class="grid__item one-whole pdp-mobile-head">
+            <p class="h2 product-single__title">{{ product.title }}</p>
+            {%- assign pdp_labels = product.metafields.custom.pdp_labels.value -%}
+            {%- if pdp_labels != blank -%}
+              <div class="custom-product-badges">
+                {%- for label_obj in pdp_labels -%}
+                  {%- if label_obj.label != blank -%}
+                    <span class="cpb-pill" style="background-color: {{ label_obj.background_color }}; color: {{ label_obj.color }};">{{ label_obj.label }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          </div>
+          <style>
+            .pdp-mobile-head { display: none; }
+            @media screen and (max-width: 589px) {
+              .pdp-mobile-head { display: block; margin-bottom: 18px; }
+              .pdp-mobile-head .product-single__title { margin-top: 0; }
+              .product-single__meta .product-block--header .product-single__title,
+              [data-product-blocks] .custom-product-badges { display: none; }
+            }
+            @media (max-width: 786px){
+              .color-swatch::before {
+                  height:18px;
+                  width: 18px;
+              }
+            }
+          </style>
+        {%- endif -%}
+
         <div class="grid__item {{ product_image_width }} product-single__sticky">
           {%- render 'product-images',
             section_id: section_id,
@@ -306,7 +338,12 @@
                           {{ 1999 | money }}
                         {%- endunless -%}
                       </span>
-
+                      {% if current_variant.compare_at_price > current_variant.price and template.suffix == 'new-pdp-design' %}
+                        <span class="sale-badge">
+                           {% assign discount = current_variant.compare_at_price | minus: current_variant.price | times: 100.0 | divided_by: current_variant.compare_at_price | round %}
+                          {{ discount }}% OFF!
+                        </span>
+                      {% endif %}
                       <div data-unit-price-wrapper class="product__unit-price{% unless current_variant.unit_price_measurement %} hide{% endunless %}">
                         {%- capture unit_price_base_unit -%}
                           <span data-unit-base>
@@ -326,7 +363,8 @@
                         <div class="product__policies rte">
                           {%- if shop.taxes_included -%}
                             <!-- {{ 'products.product.include_taxes' | t }} -->
-                          Inclusive of all taxes
+                          {% comment %} Inclusive of all taxes {% endcomment %}
+                           Tax included
                           {%- endif -%}
                           {%- if shop.shipping_policy.body != blank -%}
                             {{ 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url }}
@@ -401,6 +439,8 @@
                               if downcased_option contains swatch_trigger
                                 assign is_color = true
                               elsif swatch_trigger == 'color' and downcased_option contains 'colour'
+                                assign is_color = true
+                              elsif downcased_option contains 'shade' and template.suffix == 'new-pdp-design'
                                 assign is_color = true
                               endif
                             endif

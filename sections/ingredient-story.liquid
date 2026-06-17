@@ -1,0 +1,305 @@
+{% assign pdp_data = product.metafields.custom.ingredient_story_grid_layout.value %}
+{% if pdp_data %}
+{%- style -%}
+  /* =======================================
+     DYNAMIC CSS VARIABLES & SPACING
+     ======================================= */
+  #shopify-section-{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color }};
+    --heading-color: {{ section.settings.heading_color }};
+    --accent-color: {{ section.settings.accent_color }};
+    --text-color: {{ section.settings.text_color }};
+    --border-color: {{ section.settings.border_color }};
+    
+    --padding-top-desktop: {{ section.settings.padding_top_desktop }}px;
+    --padding-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
+    --padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+
+    background-color: var(--bg-color);
+    padding-top: var(--padding-top-desktop);
+    padding-bottom: var(--padding-bottom-desktop);
+  }
+
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      padding-top: var(--padding-top-mobile);
+      padding-bottom: var(--padding-bottom-mobile);
+    }
+  }
+{%- endstyle -%}
+
+<style>
+  /* =======================================
+     STATIC ARCHITECTURE (CSS Grid Magic)
+     ======================================= */
+  .ist-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas: 
+      "header"
+      "image"
+      "content";
+    gap: 32px;
+  }
+
+  /* Assign Grid Areas */
+  .ist-header { grid-area: header; }
+  .ist-image-col { grid-area: image; }
+  .ist-content-col { grid-area: content; }
+
+  /* --- Header Presentation --- */
+  .ist-header {
+    text-align: left;
+  }
+
+  .ist-main-heading {
+    font-size: clamp(42px, 4vw, 56px);
+    font-weight: 400;
+    line-height: 58.8px;
+    letter-spacing: -1.4px;
+    color: var(--heading-color);
+    margin: 0;
+    font-family: 'Manrope';
+  }
+
+  .ist-main-heading strong,
+  .ist-main-heading em {
+    font-style: normal;
+    color: var(--accent-color);
+  }
+
+  /* --- Image Frame --- */
+  .ist-image-wrapper {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ist-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* --- List Content Configuration --- */
+  .ist-list-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ist-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .ist-row:first-child {
+    {% comment %} border-top: 1px solid var(--border-color); {% endcomment %}
+  }
+.ist-number {
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--accent-color);
+    line-height: 33px;
+    min-width: 24px;
+    font-family: 'Manrope';
+}
+
+  .ist-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+.ist-item-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--heading-color);
+    margin: 0;
+    line-height: 33px;
+    letter-spacing: -0.33px;
+    font-family: 'Manrope';
+}
+
+  .ist-item-desc {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 22.48px;
+      color: var(--text-color);
+      margin: 0;
+      font-family: 'Manrope';
+  }
+
+  /* =======================================
+     DESKTOP LAYOUT CONFIGURATION (750px+)
+     ======================================= */
+  @media screen and (min-width: 750px) {
+    .ist-grid {
+      grid-template-columns: 1.1fr 1fr;
+      grid-template-areas: 
+        "image header"
+        "image content";
+      column-gap: clamp(40px, 6vw, 80px);
+      row-gap: 24px;
+      align-items: start;
+    }
+
+    .ist-header {
+      padding-top: 12px;
+    }
+
+    .ist-row {
+      padding: 28px 0;
+    }
+  }
+</style>
+
+<div class="page-width">
+  <div class="ist-grid">
+    
+    <!-- Semantic Heading Element -->
+    <div class="ist-header">
+      {%- if pdp_data.heading != blank -%}
+        <h2 class="ist-main-heading">{{ pdp_data.heading | metafield_tag | remove: '<p>' | remove: '</p>' }}</h2>
+      {%- endif -%}
+    </div>
+
+    <!-- Left Structural Column (Image Layout Shot) -->
+    <div class="ist-image-col">
+      <div class="ist-image-wrapper">
+        {%- if pdp_data.image != blank -%}
+          <img src="{{ pdp_data.image | image_url: width: 800 }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+    </div>
+
+    <!-- Right Structural Column (Dynamic Ingredients Matrix) -->
+    <div class="ist-content-col">
+      <div class="ist-list-rows">
+        {%- for block in pdp_data.ingrediants.value -%}
+          <div class="ist-row" {{ block.shopify_attributes }}>
+            
+            <!-- Safe Automated Array Zero-Padding Tracker -->
+            <div class="ist-number">
+              {{ forloop.index | prepend: '0' | slice: -2, 2 }}
+            </div>
+            
+            <div class="ist-details">
+              {%- if block.title != blank -%}
+                <h3 class="ist-item-title">{{ block.title }}</h3>
+              {%- endif -%}
+              {%- if block.detail != blank -%}
+                <p class="ist-item-desc">{{ block.detail }}</p>
+              {%- endif -%}
+            </div>
+
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endif %}
+{% schema %}
+{
+  "name": "Ingredient Story Grid",
+  "tag": "section",
+  "class": "section-ingredient-story",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Global Presentation Color customizer"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#FBF1E6"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Primary Headers Color",
+      "default": "#1C1B1A"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Highlight Color",
+      "default": "#3D151E"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Body Description Color",
+      "default": "#4A4540"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Matrix Dividing Rule Color",
+      "default": "#E8DCD0"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 80
+    },
+    {
+      "type": "header",
+      "content": "Mobile Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 44
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ingredient Story Grid Layout"
+    }
+  ]
+}
+{% endschema %}

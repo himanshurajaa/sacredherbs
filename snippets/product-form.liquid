@@ -31,6 +31,11 @@
       endunless
     -%}
 
+    <style>
+      .add-to-cart { display: flex; align-items: center; justify-content: center; gap: 8px; }
+      .add-to-cart__icon { width: 18px; height: 18px; flex: 0 0 auto; }
+    </style>
+    
     <button
       {% if product.empty? %}type="button"{% else %}type="submit"{% endif %}
       name="add"
@@ -40,6 +45,11 @@
       <span data-add-to-cart-text data-default-text="{{ default_text }}">
         {{ button_text }}
       </span>
+      <svg class="add-to-cart__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 3h2.2l1.3 13.1A2 2 0 0 0 7.5 18h9.7a2 2 0 0 0 2-1.6L20.6 8H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="9" cy="21" r="1.4" fill="currentColor"/>
+        <circle cx="17" cy="21" r="1.4" fill="currentColor"/>
+      </svg>
     </button>
 
     {% if enable_dynamic_buttons %}

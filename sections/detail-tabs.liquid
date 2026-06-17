@@ -1,0 +1,434 @@
+{%- comment -%}
+  Detail Tabs — fully standalone. No theme classes, CSS vars, JS, or snippets.
+  Desktop: underline tabs. Mobile (<=749px): accordion in a bordered card.
+  One shared `is-open` state drives both views; CSS-grid auto-height (no clipping).
+  Each tab = title + content (richtext, can be connected to a dynamic source).
+  IMPORTANT: any collapsible/accordion markup inside the content (e.g. the product
+  description) is force-opened and flattened — the description tab is NEVER a nested
+  collapsible. First tab can auto-show the product description (toggle in settings).
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --dtab-bg: {{ section.settings.bg_color }};
+    --dtab-heading: {{ section.settings.heading_color }};
+    --dtab-muted: {{ section.settings.muted_color }};
+    --dtab-body: {{ section.settings.body_color }};
+    --dtab-border: {{ section.settings.border_color }};
+    --dtab-radius: {{ section.settings.mobile_radius }}px;
+    --dtab-maxw: {{ section.settings.max_width }}px;
+
+    background-color: var(--dtab-bg);
+    padding-top: {{ section.settings.padding_top_desktop }}px;
+    padding-bottom: {{ section.settings.padding_bottom_desktop }}px;
+  }
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    }
+  }
+{%- endstyle -%}
+
+<style>
+  .dtab-inner { max-width: var(--dtab-maxw); margin: 0 auto; padding: 0 20px; }
+  .dtab-inner, .dtab-inner * { box-sizing: border-box; }
+
+  /* ---- Desktop tab bar ---- */
+  .dtab-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: {{ section.settings.desktop_alignment }};
+    gap: 40px;
+    list-style: none;
+    padding: 0 0 14px 0;
+  }
+  .dtab-tab {
+    position: relative;
+    margin: 0;
+    padding: 8px 0;
+    background: transparent;
+    border: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    font-family: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--dtab-muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .dtab-tab:hover { color: var(--dtab-heading); }
+  .dtab-tab.is-active { color: var(--dtab-heading); font-weight: 600; }
+  .dtab-tab.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0px;
+    width: 100%;
+    height: 2px;
+    background-color: var(--dtab-heading);
+  }
+  .dtab-tab:focus-visible { outline: 2px solid var(--dtab-heading); outline-offset: 4px; border-radius: 2px; }
+
+  
+  /* ---- Panels + content ---- */
+  .dtab-panels { width: 100%; }
+  .dtab-header { display: none; }
+
+  .dtab-content { display: grid; grid-template-rows: 0fr; overflow: hidden; }
+  .dtab-panel.is-open .dtab-content { grid-template-rows: 1fr; }
+  .dtab-content__inner { min-height: 0; overflow: hidden; }
+
+  /* ---- Self-contained content typography (replaces theme .rte) ---- */
+  .dtab-body {
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--dtab-body);
+    padding-top: 4px;
+  }
+  .dtab-body > :first-child { margin-top: 0; }
+  .dtab-body > :last-child { margin-bottom: 0; }
+  .dtab-body p { margin: 0 0 14px 0; }
+  .dtab-body ul, .dtab-body ol { margin: 0 0 14px 0; padding-left: 20px; }
+  .dtab-body li { margin: 0 0 6px 0; }
+  .dtab-body a { color: inherit; text-decoration: underline; }
+  .dtab-body strong, .dtab-body b { font-weight: 600; color: var(--dtab-heading); }
+  .dtab-body h1, .dtab-body h2, .dtab-body h3, .dtab-body h4 {
+    font-family: 'Proxima Nova', 'Helvetica Neue', Arial, sans-serif;
+    color: var(--dtab-heading);
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+  }
+  .dtab-body img { max-width: 100%; height: auto; }
+
+  /* Connected content may contain collapsible markup — keep it flat (plain rich text) */
+  .dtab-body details > summary { list-style: none; cursor: default; pointer-events: none; }
+  .dtab-body details > summary::-webkit-details-marker { display: none; }
+  .dtab-body .collapsible-content,
+  .dtab-body .collapsible-content--all {
+    height: auto !important;
+    max-height: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: visible !important;
+  }
+  .dtab-body .collapsible-content__inner { transform: none !important; }
+  .dtab-body .collapsible-trigger {
+    pointer-events: none;
+    cursor: default;
+    background: none !important;
+    border: 0 !important;
+    padding-left: 0;
+    padding-right: 0;
+    width: 100%;
+    text-align: left;
+  }
+  .dtab-body .collapsible-trigger__icon { display: none !important; }
+
+  .dtab-body p {
+    font-family: Manrope;
+    font-weight: 400;
+    font-style: Regular;
+    font-size: 14px;
+    leading-trim: NONE;
+    letter-spacing: 0%;
+    vertical-align: middle;
+  }
+
+  /* ---- Read More Functionality ---- */
+  .dtab-content-clamped {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .dtab-read-more-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin-top: 8px;
+    color: var(--dtab-heading);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* ---- Mobile accordion (bordered card) ---- */
+  @media screen and (max-width: 749px) {
+    .dtab-nav { display: none; }
+
+    .dtab-panels {
+      {% comment %} border: 1px solid var(--dtab-border); {% endcomment %}
+      border-radius: var(--dtab-radius);
+      overflow: hidden;
+    }
+    .dtab-panel { border-bottom: 1px solid var(--dtab-border); }
+    .dtab-panel:last-child { border-bottom: 0; }
+
+    .dtab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      margin: 0;
+      padding: 18px;
+      background: transparent;
+      border: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      text-align: left;
+      font-family: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--dtab-heading);
+      cursor: pointer;
+    }
+    .dtab-header:focus-visible { outline: 2px solid var(--dtab-heading); outline-offset: -2px; }
+
+    .dtab-icon { flex: 0 0 auto; display: inline-flex; color: var(--dtab-heading); transition: transform 0.3s ease; }
+    .dtab-icon svg { width: 10px; height: 5px; display: block; }
+    .dtab-panel.is-open .dtab-icon { transform: rotate(180deg); }
+
+    .dtab-content { transition: grid-template-rows 0.3s ease; }
+    .dtab-body { font-size: 14px; line-height: 1.65; }
+    .dtab-panel.is-open .dtab-body { padding-bottom: 20px; }
+  }
+  .dtab-body .station-tabs { display: none !important; }
+</style>
+
+{%- if section.blocks.size > 0 -%}
+  <div class="dtab-inner">
+
+    {%- if section.settings.heading != blank -%}
+      <h2 class="dtab-body" style="font-family:'Proxima Nova','Helvetica Neue',Arial,sans-serif;font-weight:700;color:var(--dtab-heading);text-align:center;font-size:clamp(26px,3.4vw,36px);margin:0 0 24px;padding:0;">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    <div class="dtab-nav">
+      {%- for block in section.blocks -%}
+        <button
+          type="button"
+          class="dtab-tab{% if forloop.first %} is-active{% endif %}"
+          data-dtab-target="dtab-panel-{{ block.id }}"
+          aria-controls="dtab-content-{{ block.id }}"
+          {% if forloop.first %}aria-current="true"{% endif %}
+        >
+          {{ block.settings.title | default: 'Tab' }}
+        </button>
+      {%- endfor -%}
+    </div>
+
+    <div class="dtab-panels">
+      {%- for block in section.blocks -%}
+        <div
+          class="dtab-panel{% if forloop.first %} is-open{% endif %}"
+          id="dtab-panel-{{ block.id }}"
+          {{ block.shopify_attributes }}
+        >
+          <button
+            type="button"
+            class="dtab-header"
+            aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-controls="dtab-content-{{ block.id }}"
+          >
+            <span>{{ block.settings.title | default: 'Tab' }}</span>
+            <span class="dtab-icon" aria-hidden="true">
+              <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 1L7 7L13 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+
+          <div class="dtab-content" id="dtab-content-{{ block.id }}">
+            <div class="dtab-content__inner">
+              <div class="dtab-body">
+                {%- capture tab_content -%}
+                  {%- if forloop.first and section.settings.first_tab_description and product.description != blank -%}
+                    {{ product.description }}
+                  {%- else -%}
+                    {{ block.settings.content }}
+                  {%- endif -%}
+                {%- endcapture -%}
+
+                {%- if block.settings.enable_read_more -%}
+                  <div class="dtab-content-clamped js-read-more-text">
+                    {{ tab_content }}
+                  </div>
+                  <button type="button" class="dtab-read-more-btn js-read-more-btn">Read more</button>
+                {%- else -%}
+                  {{ tab_content }}
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+
+  </div>
+
+<script>
+    (function () {
+      var root = document.getElementById('shopify-section-{{ section.id }}');
+      if (!root) return;
+
+      // Connected content may include collapsible markup — force it flat (plain rich text)
+      root.querySelectorAll('.dtab-body details').forEach(function (d) { d.open = true; });
+
+      var tabs = root.querySelectorAll('.dtab-tab');
+      var panels = root.querySelectorAll('.dtab-panel');
+      var headers = root.querySelectorAll('.dtab-header');
+      var readMoreBtns = root.querySelectorAll('.js-read-more-btn');
+
+      // Function to dynamically check if text overflows the 5-line limit
+      function evaluateReadMoreVisibility() {
+        readMoreBtns.forEach(function(btn) {
+          var textContainer = btn.previousElementSibling;
+          
+          // Only evaluate if the button says "Read more" (meaning it is currently clamped)
+          if (btn.textContent.trim() === 'Read more') {
+            // Check if the total unconstrained height is greater than the visible clamped height
+            if (textContainer.scrollHeight > textContainer.clientHeight) {
+              btn.style.display = 'inline-block'; // Text overflows, show button
+            } else {
+              btn.style.display = 'none'; // Text is short, hide button
+              textContainer.classList.remove('dtab-content-clamped'); // Remove clamp to prevent clipping
+            }
+          }
+        });
+      }
+
+      function openPanel(panel) {
+        panels.forEach(function (p) {
+          var on = p === panel;
+          p.classList.toggle('is-open', on);
+          var h = p.querySelector('.dtab-header');
+          if (h) h.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+        tabs.forEach(function (t) {
+          var on = t.getAttribute('data-dtab-target') === panel.id;
+          t.classList.toggle('is-active', on);
+          if (on) { t.setAttribute('aria-current', 'true'); }
+          else { t.removeAttribute('aria-current'); }
+        });
+
+        // Re-calculate when a panel opens, in case it was hidden and sizes couldn't be read
+        setTimeout(evaluateReadMoreVisibility, 50);
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var panel = root.querySelector('#' + tab.getAttribute('data-dtab-target'));
+          if (panel) openPanel(panel);
+        });
+      });
+
+      headers.forEach(function (header) {
+        header.addEventListener('click', function () {
+          openPanel(header.closest('.dtab-panel'));
+        });
+      });
+
+      // Handle Read More functionality
+      readMoreBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var textContainer = btn.previousElementSibling;
+          if (textContainer.classList.contains('dtab-content-clamped')) {
+            textContainer.classList.remove('dtab-content-clamped');
+            btn.textContent = 'Read less';
+          } else {
+            textContainer.classList.add('dtab-content-clamped');
+            btn.textContent = 'Read more';
+          }
+        });
+      });
+
+      // Run the check on initial load (slight delay ensures CSS is fully applied)
+      setTimeout(evaluateReadMoreVisibility, 100);
+
+      // Re-run the check if the user resizes the window (text wrapping changes line counts)
+      window.addEventListener('resize', evaluateReadMoreVisibility);
+
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Detail Tabs",
+  "tag": "section",
+  "class": "section-detail-tabs",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading (optional)" },
+    { "type": "checkbox", "id": "first_tab_description", "label": "Show product description in the first tab", "info": "When on, the first tab shows the product's Description and ignores its typed content.", "default": true },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "desktop_alignment",
+      "label": "Desktop tab alignment",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "space-between", "label": "Justified" }
+      ],
+      "default": "flex-start"
+    },
+    { "type": "range", "id": "max_width", "label": "Max width", "min": 600, "max": 1600, "step": 20, "unit": "px", "default": 1100 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "heading_color", "label": "Active tab / heading / chevron", "default": "#1A1A1A" },
+    { "type": "color", "id": "muted_color", "label": "Inactive tab", "default": "#8A8A8A" },
+    { "type": "color", "id": "body_color", "label": "Body text", "default": "#4A4A4A" },
+    { "type": "color", "id": "border_color", "label": "Divider / card border", "default": "#E5E1DB" },
+    { "type": "range", "id": "mobile_radius", "label": "Mobile card corner radius", "min": 0, "max": 24, "step": 2, "unit": "px", "default": 12 },
+    { "type": "header", "content": "Spacing (desktop)" },
+    { "type": "range", "id": "padding_top_desktop", "label": "Padding top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom_desktop", "label": "Padding bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "header", "content": "Spacing (mobile)" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Padding top", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Padding bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 32 }
+  ],
+  "blocks": [
+    {
+      "type": "tab_item",
+      "name": "Tab / Accordion panel",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Tab title", "default": "Description" },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "info": "Type the content, or connect a dynamic source. Use a Rich text metafield so formatting renders correctly.",
+          "default": "<p>Add the content for this tab here.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_read_more",
+          "label": "Enable Read More",
+          "info": "Clamps text to a maximum of 5 lines and adds a Read More / Read Less toggle button.",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Detail Tabs",
+      "blocks": [
+        { "type": "tab_item", "settings": { "title": "Description", "content": "<p>Add a short description here.</p>" } },
+        { "type": "tab_item", "settings": { "title": "Benefits", "content": "<p>List the key benefits here.</p>" } },
+        { "type": "tab_item", "settings": { "title": "Additional Information", "content": "<p>Add specifications, manufacturer, country of origin, etc.</p>" } },
+        { "type": "tab_item", "settings": { "title": "Shipping & Returns", "content": "<p>Add your shipping and returns info here.</p>" } }
+      ]
+    }
+  ],
+  "disabled_on": { "groups": ["footer", "header", "custom.popups"] }
+}
+{% endschema %}

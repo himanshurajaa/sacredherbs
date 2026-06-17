@@ -20,7 +20,7 @@
 <div class="aa variant-wrapper js" data-type="button">
   <label class="variant__label{% if option.name == 'Default' or option.name == 'Title' %} hidden-label{% endif %}{% unless variant_labels %} hidden-label{% endunless %}"
     for="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ forloop.index0 }}">
-    {{ option.name }}
+    {{ option.name | replace: block.settings.old_label, block.settings.new_label }}
     {%- if connect_to_sizechart and is_size -%}
       <span class="variant__label-info">
         &mdash;
@@ -127,7 +127,7 @@
     data-index="option{{ option_index }}"
     data-handle="{{ option.name | handleize }}"
     id="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ forloop.index0 }}">
-    <legend class="hide">{{ option.name }}</legend>
+    <legend class="hide">{{ option.name | replace: block.settings.old_label, block.settings.new_label }}</legend>
     {%- for value in option.values -%}
       {%- liquid
         assign product_available = true
@@ -159,12 +159,36 @@
           <label
             for="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ option.name | handleize }}-{{ value | url_encode }}"
             class="color-swatch color-swatch--{{ value | handle }}{% unless product_available %} disabled{% endunless %}"
-            style="background-color: {{ color_swatch_fallback }};{% if images[color_file_name] != blank %}  background-image: url({{ color_image }});{% endif %}"
+            style="background-color: {{ color_swatch_fallback }};--swatch-color: {{ value.swatch.color }};{% if images[color_file_name] != blank %}  background-image: url({{ color_image }});{% endif %}"
           >
             {{ value | escape }}
           </label>
         {%- else -%}
-          <label for="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ option.name | handleize }}-{{ value | url_encode }}"{% unless product_available %} class="disabled"{% endunless %}>{{ value | escape }}</label>
+          {% if template.suffix == 'new-pdp-design' %}
+            <label for="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ option.name | handleize }}-{{ value | url_encode }}"{% unless product_available %} class="disabled"{% endunless %}>
+              {% if value.variant.metafields.custom.badge != blank %}
+                <span class="variant-badge">{{ value.variant.metafields.custom.badge | escape }}</span>
+              {% endif %}
+              <span class="variant-option">{{ value | escape }}</span>
+              {% if value.variant.metafields.custom.custom_label != blank %}
+                <span class="variant-custom-label">{{ value.variant.metafields.custom.custom_label | escape }}</span>
+              {% endif %}
+              <span class="variant-price">{{ value.variant.price | money_without_trailing_zeros }}</span>
+              {% if value.variant.compare_at_price %}
+              <span class="variant-compare-price">MRP: <span>{{ value.variant.compare_at_price | money_without_trailing_zeros }}</span></span>
+              {% endif %}
+              {% if value.variant.compare_at_price > value.variant.price and template.suffix == 'new-pdp-design' %}
+                <span class="sale-badge">
+                    {% assign discount = value.variant.compare_at_price | minus: value.variant.price | times: 100.0 | divided_by: value.variant.compare_at_price | round %}
+                  {{ discount }}% OFF!
+                </span>
+              {% endif %}
+            </label>
+          {% else %}
+          <label for="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ option.name | handleize }}-{{ value | url_encode }}"{% unless product_available %} class="disabled"{% endunless %}>
+            {{ value | escape }}
+          </label>
+          {% endif %}
         {%- endif -%}
       </div>
     {%- endfor -%}

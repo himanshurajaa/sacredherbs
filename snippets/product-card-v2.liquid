@@ -1,0 +1,85 @@
+{%- comment -%}
+  Product Card v2 — matches the "You may also like" Figma card.
+  Usage: {%- render 'product-card-v2', product: product -%}
+  Shows: image, title, subtitle ("Available in N Shades" or custom.card_subtitle),
+  compare-at + price ("from/onwards"), and a maroon Add-to-cart button.
+  Styles live in the related-products-v2 section (.pcv2 classes).
+{%- endcomment -%}
+
+{%- liquid
+  assign first_variant = product.variants.first
+  assign on_sale = false
+  if first_variant.compare_at_price > first_variant.price
+    assign on_sale = true
+  endif
+
+  assign img = product.featured_media.preview_image | default: product.featured_image
+  assign v = product.selected_or_first_available_variant
+  assign multi = false
+  if product.variants.size > 1
+    assign multi = true
+  endif
+
+  assign first_price = first_variant.price | money
+
+  assign subtitle = ''
+  if product.metafields.custom.card_subtitle != blank
+    assign subtitle = product.metafields.custom.card_subtitle
+  else
+    for opt in product.options_with_values
+      assign oname = opt.name | downcase
+      if oname contains 'shade' or oname contains 'colour' or oname contains 'color'
+        assign subtitle = 'Available in ' | append: opt.values.size | append: ' Shades'
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<div class="pcv2" data-product-id="{{ product.id }}">
+  <a class="pcv2__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    {%- if img -%}
+      <img
+        class="pcv2__img"
+        src="{{ img | image_url: width: 600 }}"
+        srcset="{{ img | image_url: width: 300 }} 300w, {{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 900 }} 900w"
+        sizes="(max-width: 749px) 72vw, 280px"
+        alt="{{ img.alt | escape | default: product.title | escape }}"
+        width="{{ img.width }}"
+        height="{{ img.height }}"
+        loading="lazy">
+    {%- else -%}
+      <div class="pcv2__img pcv2__img--placeholder">{{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+    {%- endif -%}
+  </a>
+
+  <div class="pcv2__body">
+    <a class="pcv2__title" href="{{ product.url }}">{{ product.title }}</a>
+
+    {%- if subtitle != blank -%}
+      <div class="pcv2__subtitle">{{ subtitle }}</div>
+    {%- endif -%}
+
+    <div class="pcv2__price">
+      {%- if on_sale -%}
+        <s class="pcv2__price-was">{{ first_variant.compare_at_price | money }}</s>
+      {%- endif -%}
+      {%- if multi -%}
+        <span class="pcv2__price-now">{{ first_price }} onwards</span>
+      {%- else -%}
+        <span class="pcv2__price-now">{{ first_variant.price | money }}</span>
+      {%- endif -%}
+    </div>
+
+    {%- if multi -%}
+      <a class="pcv2__btn" href="{{ product.url }}">Add to cart</a>
+    {%- else -%}
+      <form action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data" class="pcv2__form">
+        <input type="hidden" name="id" value="{{ v.id }}">
+        <button type="submit" class="pcv2__btn"{% unless product.available %} disabled{% endunless %}>
+          {%- if product.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+        </button>
+      </form>
+    {%- endif -%}
+  </div>
+</div>

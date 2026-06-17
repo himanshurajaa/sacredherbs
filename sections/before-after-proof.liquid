@@ -1,0 +1,398 @@
+{% assign pdp_data = product.metafields.custom.before_and_after_proof_layout.value %}
+{% if pdp_data %}
+{%- style -%}
+  /* =======================================
+     DYNAMIC CSS VARIABLES
+     ======================================= */
+  #shopify-section-{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color }};
+    --heading-color: {{ section.settings.heading_color }};
+    --accent-color: {{ section.settings.accent_color }};
+    --text-color: {{ section.settings.text_color }};
+    
+    --padding-top-desktop: {{ section.settings.padding_top_desktop }}px;
+    --padding-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
+    --padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+
+    background-color: var(--bg-color);
+    padding-top: var(--padding-top-desktop);
+    padding-bottom: var(--padding-bottom-desktop);
+  }
+
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      padding-top: var(--padding-top-mobile);
+      padding-bottom: var(--padding-bottom-mobile);
+    }
+  }
+{%- endstyle -%}
+
+<style>
+  /* =======================================
+     STATIC CSS (Production-Ready)
+     ======================================= */
+  .proof-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* --- Header Content --- */
+  .proof-header {
+    max-width: 760px;
+    margin: 0 auto 36px auto;
+  }
+
+  .proof-heading {
+    font-family: Proxima Nova;
+    font-size: clamp(42px, 4vw, 44px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--heading-color);
+    margin: 0 0 20px 0;
+  }
+
+  .proof-heading em, 
+  .proof-heading strong {
+    font-style: normal;
+    color: var(--accent-color);
+    font-weight: 800;
+  }
+
+  .proof-description {
+    font-family: Proxima Nova;
+    font-size: clamp(14px, 1.8vw, 16px);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-color);
+    margin: 0;
+    opacity: 0.85;
+  }
+
+  /* --- Stats row --- */
+  .proof-stats-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 60px;
+    width: 100%;
+    max-width: 800px;
+    margin-bottom: 52px;
+  }
+
+  .proof-stat-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .proof-stat-number {
+      font-size: clamp(42px, 4vw, 48px);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--heading-color);
+      margin: 0;
+      font-family: 'Proxima Nova';
+  }
+
+  .proof-stat-label {
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: #8A8378;
+      opacity: 0.7;
+      max-width: 160px;
+      font-family: 'Manrope';
+  }
+  /* --- Slider Track Layout --- */
+  .proof-slider-wrapper {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .proof-swiper {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .proof-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #e5e5e5;
+  }
+
+  .proof-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* --- Slider Navigation --- */
+  .proof-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .proof-nav-btn.swiper-button-disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .proof-nav-prev { left: -22px; }
+  .proof-nav-next { right: -22px; }
+
+  .proof-nav-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: #000000;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(90deg);
+  }
+  .proof-nav-next svg {
+      transform: rotate(270deg);
+  }
+  /* --- Responsive Rules --- */
+  @media screen and (max-width: 749px) {
+    .proof-header {
+      margin-bottom: 28px;
+    }
+
+    .proof-stats-row {
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .proof-stat-label {
+      font-size: 10px;
+    }
+
+    .proof-slider-wrapper {
+      padding: 0 4px;
+    }
+
+    .proof-swiper {
+      overflow: visible; /* Allows beautiful side clipping peeks on mobile */
+    }
+
+    .proof-nav-btn {
+      display: none; /* Swipe native layout on mobile devices */
+    }
+  }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
+
+<div class="page-width">
+  <div class="proof-container">
+    
+    <div class="proof-header">
+      {%- if pdp_data.heading != blank -%}
+        <h2 class="proof-heading">{{ pdp_data.heading | metafield_tag | remove: '<p>' | remove: '</p>' }}</h2>
+      {%- endif -%}
+      {%- if pdp_data.description_text != blank -%}
+        <p class="proof-description">{{ pdp_data.description_text }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="proof-stats-row">
+        {%- for i in (1..3) -%}
+        {%- assign num_id = 'metric_' | append: i | append: '_number' -%}
+        {%- assign label_id = 'metric_' | append: i | append: '_label' -%}
+        {%- assign num_val = pdp_data[num_id] -%}
+        {%- assign label_val = pdp_data[label_id] -%}
+
+        {%- if num_val != blank -%}
+            <div class="proof-stat-item">
+            <h3 class="proof-stat-number">{{ num_val }}</h3>
+            <p class="proof-stat-label">{{ label_val | newline_to_br }}</p>
+            </div>
+        {%- endif -%}
+        {%- endfor -%}
+    </div>
+
+    <div class="proof-slider-wrapper">
+      <div class="swiper proof-swiper-{{ section.id }} proof-swiper">
+        <div class="swiper-wrapper">
+          {% capture slides %}
+          {%- for block in pdp_data.images.value -%}
+            <div class="swiper-slide">
+              <div class="proof-card">
+                {%- if block != blank -%}
+                  <img src="{{ block | image_url: width: 600 }}" alt="before after image" loading="lazy">
+                {%- else -%}
+                  {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+          {% endcapture %}
+          {{ slides }}{{ slides }}
+        </div>
+      </div>
+
+      <div class="proof-nav-btn proof-nav-prev proof-prev-{{ section.id }}">
+        <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon--wide icon-chevron-down" viewBox="0 0 28 16"><path d="m1.57 1.59 12.76 12.77L27.1 1.59" stroke-width="2" stroke="#000" fill="none"></path></svg>
+      </div>
+      <div class="proof-nav-btn proof-nav-next proof-next-{{ section.id }}">
+        <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon--wide icon-chevron-down" viewBox="0 0 28 16"><path d="m1.57 1.59 12.76 12.77L27.1 1.59" stroke-width="2" stroke="#000" fill="none"></path></svg>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const initProofSwiper = () => {
+      const el = document.querySelector('.proof-swiper-{{ section.id }}');
+      if (!el || typeof Swiper === 'undefined') return;
+
+      new Swiper(el, {
+        slidesPerView: 1.3,
+        spaceBetween: 12,
+        centeredSlides: true,
+        grabCursor: true,
+        loop: true,
+        navigation: {
+          nextEl: '.proof-next-{{ section.id }}',
+          prevEl: '.proof-prev-{{ section.id }}',
+        },
+        breakpoints: {
+          480: {
+            slidesPerView: 2.2,
+            spaceBetween: 16,
+          },
+          750: {
+            slidesPerView: 3,
+            spaceBetween: 20,
+          },
+          990: {
+            slidesPerView: 3,
+            spaceBetween: 27
+          }
+        }
+      });
+    };
+
+    if (typeof Swiper === 'undefined') {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js';
+      script.onload = initProofSwiper;
+      document.head.appendChild(script);
+    } else {
+      initProofSwiper();
+    }
+  });
+</script>
+{% endif %}
+{% schema %}
+{
+  "name": "Before & After Proof",
+  "tag": "section",
+  "class": "section-before-after-proof",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Color Matrix"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#FBF1E6"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Primary Text/Heading",
+      "default": "#1C1B1A"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Highlight Color",
+      "default": "#3D151E"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Description/Labels Color",
+      "default": "#4A4540"
+    },
+    {
+      "type": "header",
+      "content": "Section Layout Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top (Desktop)",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom (Desktop)",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top (Mobile)",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom (Mobile)",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Before & After Proof Layout"
+    }
+  ]
+}
+{% endschema %}

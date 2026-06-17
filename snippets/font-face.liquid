@@ -7,6 +7,24 @@
 -%}
 
 {%- style -%}
+  @font-face {
+    font-family: 'Proxima Nova';
+    src: url('https://cdn.shopify.com/s/files/1/0587/1206/4151/files/ProximaNova-Regular.ttf?v=1781178121') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Proxima Nova';
+    src: url('https://cdn.shopify.com/s/files/1/0587/1206/4151/files/ProximaNova-Semibold.ttf?v=1781177944') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Proxima Nova';
+    src: url('https://cdn.shopify.com/s/files/1/0587/1206/4151/files/ProximaNova-Extrabold.ttf?v=1781178211') format('truetype');
+    font-weight: 800;
+    font-style: normal;
+  }
   {{ header_font | font_face: font_display: 'swap' }}
   {{ base_font | font_face: font_display: 'swap' }}
 
@@ -14,3 +32,6 @@
   {{ base_font_italic | font_face: font_display: 'swap' }}
   {{ base_font_bold_italic | font_face: font_display: 'swap' }}
 {%- endstyle -%}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">

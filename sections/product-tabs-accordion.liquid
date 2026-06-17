@@ -1,0 +1,467 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color }};
+    --text-color: {{ section.settings.text_color }};
+    --border-color: {{ section.settings.border_color }};
+    --accent-color: {{ section.settings.accent_color }};
+    
+    background-color: var(--bg-color);
+    padding-top: {{ section.settings.padding_top_desktop }}px;
+    padding-bottom: {{ section.settings.padding_bottom_desktop }}px;
+  }
+
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    }
+  }
+{%- endstyle -%}
+
+<style>
+  .pta-container {
+    max-width: var(--page-width, 1200px);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* =======================================
+     DESKTOP TABS STYLES
+     ======================================= */
+  .pta-tabs-nav {
+    display: flex;
+    justify-content: {{ section.settings.desktop_alignment }};
+    gap: 40px;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 0 12px 0;
+    margin: 0 0 24px 0;
+    list-style: none;
+  }
+
+  .pta-tab-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-color);
+    background: transparent;
+    border: none;
+    padding: 8px 0;
+    cursor: pointer;
+    position: relative;
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+  }
+
+  .pta-tab-btn:hover {
+    opacity: 1;
+  }
+
+  .pta-tab-btn.is-active {
+    opacity: 1;
+    font-weight: 600;
+  }
+
+  /* Pixel perfect active line slider */
+  .pta-tab-btn.is-active::after {
+    content: '';
+    position: absolute;
+    bottom: -13px; /* Hangs exactly on the nav border line */
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--accent-color);
+    z-index: 2;
+  }
+
+  .pta-panels {
+    width: 100%;
+  }
+
+  .pta-panel {
+    display: none;
+    animation: ptaFadeIn 0.4s ease forwards;
+  }
+
+  .pta-panel.is-active {
+    display: block;
+  }
+
+  .pta-content-rte {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-color);
+    opacity: 0.9;
+  }
+
+  .pta-content-rte p {
+    margin: 0 0 16px 0;
+  }
+  .pta-content-rte p:last-child {
+    margin: 0;
+  }
+
+  /* Mobile accordion trigger headers are hidden on desktop */
+  .pta-accordion-header {
+    display: none;
+  }
+
+  @keyframes ptaFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* =======================================
+     MOBILE ACCORDION STYLES
+     ======================================= */
+  @media screen and (max-width: 749px) {
+    .pta-tabs-nav {
+      display: none; /* Hide the top horizontal bar on mobile */
+    }
+
+    .pta-panels {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .pta-panel {
+      display: block; /* Content controlled cleanly by flex architecture */
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .pta-accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 20px 0;
+      background: transparent;
+      border: none;
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    .pta-accordion-icon {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+
+    .pta-accordion-icon svg {
+      width: 14px;
+      height: 8px;
+      display: block;
+    }
+
+    .pta-panel-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+      padding: 0;
+    }
+
+    /* Active open states toggle values */
+    .pta-panel.is-open .pta-accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .pta-panel.is-open .pta-panel-content {
+      padding: 4px 0 24px 0;
+      max-height: 2000px; /* Safe upper bound limit for auto height expansion */
+    }
+  }
+</style>
+
+<div class="pta-container">
+  
+  <!-- DESKTOP NAV TAB HEADERS -->
+  <ul class="pta-tabs-nav" role="tablist">
+    {%- for block in section.blocks -%}
+      {%- if block.settings.title != blank -%}
+        <li role="presentation">
+          <button 
+            type="button"
+            class="pta-tab-btn {% if forloop.first %}is-active{% endif %}"
+            role="tab"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-controls="pta-panel-{{ block.id }}"
+            id="pta-tab-{{ block.id }}"
+            data-index="{{ forloop.index0 }}"
+          >
+            {{ block.settings.title }}
+          </button>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+
+  <!-- UNIFIED CONTENT PANELS (Tabs on Desktop / Accordion Rows on Mobile) -->
+  <div class="pta-panels">
+    {%- for block in section.blocks -%}
+      <div 
+        class="pta-panel {% if forloop.first %}is-active is-open{% endif %}" 
+        id="pta-panel-{{ block.id }}"
+        role="tabpanel"
+        aria-labelledby="pta-tab-{{ block.id }}"
+        {{ block.shopify_attributes }}
+      >
+        <!-- Mobile Trigger Header Element -->
+        <button 
+          type="button" 
+          class="pta-accordion-header"
+          aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+          aria-controls="pta-content-{{ block.id }}"
+        >
+          <span>{{ block.settings.title }}</span>
+          <span class="pta-accordion-icon">
+            <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M1 1L7 7L13 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+
+        <!-- Collapsible Container Block Content -->
+        <div class="pta-panel-content" id="pta-content-{{ block.id }}">
+          <div class="pta-content-rte rte">
+            {%- if block.settings.content_type == 'description' -%}
+              {{ product.description }}
+            {%- elsif block.settings.content_type == 'page' and block.settings.page != blank -%}
+              {{ block.settings.page.content }}
+            {%- else -%}
+              {{ block.settings.custom_content }}
+            {%- endif -%}
+          </div>
+        </div>
+
+      </div>
+    {%- endfor -%}
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const sectionContainer = document.getElementById('shopify-section-{{ section.id }}');
+    if (!sectionContainer) return;
+
+    const tabs = sectionContainer.querySelectorAll('.pta-tab-btn');
+    const panels = sectionContainer.querySelectorAll('.pta-panel');
+    const accordionHeaders = sectionContainer.querySelectorAll('.pta-accordion-header');
+
+    // --- Desktop Tabs Handler Logic ---
+    tabs.forEach(tab => {
+      tab.addEventListener('click', function() {
+        tabs.forEach(t => {
+          t.classList.remove('is-active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        panels.forEach(p => p.classList.remove('is-active'));
+
+        this.classList.add('is-active');
+        this.setAttribute('aria-selected', 'true');
+        
+        const targetPanel = sectionContainer.querySelector(`#${this.getAttribute('aria-controls')}`);
+        if (targetPanel) targetPanel.classList.add('is-active');
+      });
+    });
+
+    // --- Mobile Accordion Handler Logic ---
+    accordionHeaders.forEach(header => {
+      header.addEventListener('click', function() {
+        const currentPanel = this.closest('.pta-panel');
+        const isOpen = currentPanel.classList.contains('is-open');
+
+        // Optional Toggle Accordion Option: Closes other open menus when opening a new one
+        if (!isOpen) {
+          panels.forEach(p => {
+            p.classList.remove('is-open');
+            const h = p.querySelector('.pta-accordion-header');
+            if (h) h.setAttribute('aria-expanded', 'false');
+          });
+        }
+
+        currentPanel.classList.toggle('is-open');
+        this.setAttribute('aria-expanded', !isOpen);
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Product Tabs & Accordion",
+  "tag": "section",
+  "class": "section-product-tabs-accordion",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout Formatting"
+    },
+    {
+      "type": "select",
+      "id": "desktop_alignment",
+      "label": "Desktop Tabs Alignment",
+      "options": [
+        { "value": "flex-start", "label": "Left Aligned" },
+        { "value": "center", "label": "Center Aligned" },
+        { "value": "space-between", "label": "Justified Spread" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "header",
+      "content": "Theme Colors Customizer"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Divider Border Lines",
+      "default": "#E2E8F0"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Active Tab Line / Accents",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Element Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 48
+    },
+    {
+      "type": "header",
+      "content": "Mobile Element Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 32
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab_item",
+      "name": "Tab / Accordion Panel",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Tab Title Heading",
+          "default": "Description"
+        },
+        {
+          "type": "select",
+          "id": "content_type",
+          "label": "Content Data Source Type",
+          "options": [
+            { "value": "description", "label": "Default Product Description" },
+            { "value": "custom", "label": "Custom RichText Text Field" },
+            { "value": "page", "label": "Static Page Content Mapping" }
+          ],
+          "default": "custom"
+        },
+        {
+          "type": "richtext",
+          "id": "custom_content",
+          "label": "Custom Tab Body Content",
+          "default": "<p>Mineral-based grey coverage in under 30 seconds. Wash off whenever you want. No PPD. No ammonia. No commitment.</p>"
+        },
+        {
+          "type": "page",
+          "id": "page",
+          "label": "Select Content Content Fallback Page Source"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Tabs & Accordion",
+      "blocks": [
+        {
+          "type": "tab_item",
+          "settings": {
+            "title": "Description",
+            "content_type": "description"
+          }
+        },
+        {
+          "type": "tab_item",
+          "settings": {
+            "title": "Benefits",
+            "content_type": "custom",
+            "custom_content": "<p>Add key highlight benefits points or dynamic product metadata loops here.</p>"
+          }
+        },
+        {
+          "type": "tab_item",
+          "settings": {
+            "title": "Additional Information",
+            "content_type": "custom",
+            "custom_content": "<p>Provide item specifications, sizing parameters, or materials breakdown details cleanly.</p>"
+          }
+        },
+        {
+          "type": "tab_item",
+          "settings": {
+            "title": "Shipping & Returns",
+            "content_type": "custom",
+            "custom_content": "<p>Free standard deliveries worldwide tracking for orders above criteria values threshold limits.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

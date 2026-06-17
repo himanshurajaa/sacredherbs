@@ -61,6 +61,10 @@
     {{ 'new-product.css' | asset_url | stylesheet_tag: preload: true }}
   {% endif %}
 
+  {% if template.suffix == 'new-pdp-design' %}
+    {{ 'new-pdp-design.css' | asset_url | stylesheet_tag: preload: true }}    
+  {% endif %}
+
   {%- render 'css-variables' -%}
 
   <script>

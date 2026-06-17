@@ -1,0 +1,303 @@
+{% assign pdp_data = product.metafields.custom.how_it_works_steps_layout.value %}
+{% if pdp_data %}
+{%- style -%}
+  /* =======================================
+     DYNAMIC CSS VARIABLES
+     ======================================= */
+  #shopify-section-{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color }};
+    --heading-color: {{ section.settings.heading_color }};
+    --accent-color: {{ section.settings.accent_color }};
+    --text-color: {{ section.settings.text_color }};
+    
+    --padding-top-desktop: {{ section.settings.padding_top_desktop }}px;
+    --padding-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
+    --padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+
+    background-color: var(--bg-color);
+    padding-top: var(--padding-top-desktop);
+    padding-bottom: var(--padding-bottom-desktop);
+  }
+
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      padding-top: var(--padding-top-mobile);
+      padding-bottom: var(--padding-bottom-mobile);
+    }
+  }
+{%- endstyle -%}
+
+<style>
+  /* =======================================
+     STATIC CSS 
+     ======================================= */
+  .hiw-container {
+    max-width: var(--page-width, 1280px);
+    margin: 0 auto;
+  }
+
+  /* --- Top Header Area --- */
+  .hiw-header {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 48px auto;
+    padding: 0 20px;
+  }
+
+  .hiw-main-heading {
+      font-size: clamp(42px, 4vw, 44px);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--heading-color);
+      margin: 0 0 16px 0;
+      font-family: 'Proxima Nova';
+  }
+
+  .hiw-main-heading strong,
+  .hiw-main-heading em {
+    font-style: normal;
+    font-weight: 800;
+    color: var(--accent-color);
+  }
+
+  .hiw-main-description {
+    font-size: clamp(14px, 1.6vw, 16px);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-color);
+    margin: 0;
+    font-family: 'Manrope';
+  }
+
+  /* --- Steps Matrix Grid --- */
+  .hiw-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background-color: rgba(0,0,0,0.05); /* Optional layout separator lines */
+  }
+
+  .hiw-card {
+    background-color: var(--bg-color);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    position: relative;
+    border: 1px solid #E5DED1
+  }
+  .hiw-card:before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+    189.14deg,
+    rgba(255, 255, 255, 0) 55.59%,
+    rgba(255, 255, 255, 0.7) 78.49%,
+    #E2E2E2 103.08%
+  );
+  }
+  .hiw-image-wrapper {
+      width: 100%;
+      aspect-ratio: 389 / 493;
+      overflow: hidden;
+      position: relative;
+  }
+
+  .hiw-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hiw-content-wrapper {
+    position: absolute;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+    bottom: 0;
+    z-index: 2;
+  }
+
+  .hiw-step-title {
+    font-size: clamp(36px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--heading-color);
+    margin: 0;
+    letter-spacing: -0.03em;
+    font-family: 'Proxima Nova';
+  }
+
+  .hiw-step-desc {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-color);
+    margin: 0;
+    font-family: 'Manrope';
+  }
+
+  /* =======================================
+     RESPONSIVE OVERRIDES (MOBILE)
+     ======================================= */
+  @media screen and (max-width: 749px) {
+    .hiw-header {
+      margin-bottom: 32px;
+      padding-inline: 0;
+    }
+
+    .hiw-grid {
+      grid-template-columns: 1fr;
+      {% comment %} gap: 32px; /* Changes to distinct section blocks matching screenshot */ {% endcomment %}
+      background-color: transparent;
+    }
+
+    .hiw-content-wrapper {
+      padding: 16px 14px;
+    }
+
+    .hiw-step-title {
+      font-size: 38px;
+    }
+  }
+</style>
+
+<div class="page-width">
+  <div class="hiw-container">
+    
+    <!-- Top Row Centered Copy Header -->
+    <div class="hiw-header">
+      {%- if pdp_data.heading != blank -%}
+        <h2 class="hiw-main-heading">{{ pdp_data.heading | metafield_tag | remove: '<p>' | remove: '</p>' }}</h2>
+      {%- endif -%}
+      {%- if pdp_data.description_text != blank -%}
+        <p class="hiw-main-description">{{ pdp_data.description_text }}</p>
+      {%- endif -%}
+    </div>
+
+    <!-- Steps 3-Column Content Loop -->
+    <div class="hiw-grid">
+      {%- for block in pdp_data.process_step_block.value -%}
+        <div class="hiw-card" {{ block.shopify_attributes }}>
+          
+          <!-- Step Image -->
+          <div class="hiw-image-wrapper">
+            {%- if block.step_instruction_image != blank -%}
+              <img src="{{ block.step_instruction_image | image_url: width: 600 }}" alt="{{ block.step_title_tag | escape }}" loading="lazy">
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+          </div>
+
+          <!-- Step Details Content -->
+          <div class="hiw-content-wrapper">
+            {%- if block.step_title_tag != blank -%}
+              <h3 class="hiw-step-title">{{ block.step_title_tag }}</h3>
+            {%- endif -%}
+            {%- if block.step_content_info != blank -%}
+              <p class="hiw-step-desc">{{ block.step_content_info }}</p>
+            {%- endif -%}
+          </div>
+
+        </div>
+      {%- endfor -%}
+    </div>
+
+  </div>
+</div>
+{% endif %}
+{% schema %}
+{
+  "name": "How It Works Steps",
+  "tag": "section",
+  "class": "section-how-it-works",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Color Palette Configurations"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Primary Headings Color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Highlight Color",
+      "default": "#3D151E"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Body Description Color",
+      "default": "#4A4A4A"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 80
+    },
+    {
+      "type": "header",
+      "content": "Mobile Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "How It Works Steps Layout"
+    }
+  ]
+}
+{% endschema %}

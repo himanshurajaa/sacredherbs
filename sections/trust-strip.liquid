@@ -1,0 +1,705 @@
+{% comment %} {%- style -%}
+  /* =======================================
+     DYNAMIC CSS VARIABLES
+     ======================================= */
+  #shopify-section-{{ section.id }} .ts-wrapper {
+    background-color: {{ section.settings.bg_color }};
+    padding-top: {{ section.settings.padding_top_desktop }}px;
+    padding-bottom: {{ section.settings.padding_bottom_desktop }}px;
+  }
+
+  #shopify-section-{{ section.id }} .ts-text {
+    color: {{ section.settings.text_color }};
+  }
+
+  #shopify-section-{{ section.id }} .ts-icon svg,
+  #shopify-section-{{ section.id }} .ts-icon path {
+    fill: {{ section.settings.icon_color }};
+    stroke: {{ section.settings.icon_color }};
+  }
+
+  #shopify-section-{{ section.id }} .ts-divider {
+    background-color: {{ section.settings.divider_color }};
+  }
+
+  @media(max-width: 768px) {
+    #shopify-section-{{ section.id }} .ts-wrapper {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    }
+  }
+{%- endstyle -%}
+
+<style>
+  /* =======================================
+     STATIC CSS 
+     ======================================= */
+  .ts-wrapper {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .ts-inner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: var(--page-width, 1440px);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ts-item-container {
+    display: flex;
+    align-items: center;
+  }
+
+  .ts-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 48px;
+  }
+
+  .ts-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .ts-icon svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ts-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .ts-text {
+    font-family: 'Manrope', sans-serif; /* Matching your Figma export */
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .ts-divider {
+    width: 1px;
+    height: 32px;
+    opacity: 0.3;
+  }
+
+  /* --- Responsive Rules --- */
+  @media(max-width: 990px) {
+    .ts-item {
+      padding: 0 16px;
+    }
+    .ts-text {
+      font-size: 14px;
+    }
+    .ts-icon {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  @media(max-width: 768px) {
+    .ts-inner {
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 10px;
+      overflow-x: auto; /* Allows smooth horizontal scrolling if items are too wide */
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE/Edge */
+    }
+    
+    .ts-inner::-webkit-scrollbar {
+      display: none; /* Chrome/Safari/Opera */
+    }
+
+    .ts-item-container {
+      flex-shrink: 0;
+    }
+
+    .ts-item {
+      padding: 0; /* Remove side padding on mobile */
+      gap: 8px;
+    }
+
+    .ts-divider {
+      display: none; /* Hide dividers on mobile based on your screenshot */
+    }
+
+    .ts-text {
+      font-size: 13px; /* Slightly smaller for mobile fit */
+    }
+
+    .ts-icon {
+      width: 28px;
+      height: 28px;
+    }
+  }
+</style>
+
+<div class="ts-wrapper">
+  <div class="ts-inner">
+    
+    {%- for block in section.blocks -%}
+      <div class="ts-item-container" {{ block.shopify_attributes }}>
+        
+        <div class="ts-item">
+          <!-- Icon -->
+          <div class="ts-icon">
+            {%- if block.settings.custom_svg != blank -%}
+              {{ block.settings.custom_svg }}
+            {%- elsif block.settings.image != blank -%}
+              <img src="{{ block.settings.image | image_url: width: 100 }}" alt="{{ block.settings.text | escape }}" loading="lazy">
+            {%- endif -%}
+          </div>
+
+          <!-- Text -->
+          {%- if block.settings.text != blank -%}
+            <p class="ts-text">{{ block.settings.text }}</p>
+          {%- endif -%}
+        </div>
+
+        <!-- Vertical Divider (Hidden on the last item) -->
+        {%- unless forloop.last -%}
+          <div class="ts-divider" aria-hidden="true"></div>
+        {%- endunless -%}
+
+      </div>
+    {%- endfor -%}
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Trust Strip",
+  "tag": "section",
+  "class": "section-trust-strip",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#3F1016"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#F5EFE6"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "SVG Icon Color",
+      "default": "#FFFFFF",
+      "info": "Applies only if SVG is coded to inherit colors (fill='currentColor')."
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider Line Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "Mobile Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trust_item",
+      "name": "Trust Item",
+      "settings": [
+        {
+          "type": "html",
+          "id": "custom_svg",
+          "label": "Custom SVG HTML",
+          "info": "Paste SVG code here for crisp rendering. Overrides the image picker."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image Fallback",
+          "info": "Upload a transparent PNG if you do not have SVG code."
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Made in India"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust Strip",
+      "blocks": [
+        {
+          "type": "trust_item",
+          "settings": {
+            "text": "Made in India",
+            "custom_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"16\"></line><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\"></line><line x1=\"9.17\" y1=\"9.17\" x2=\"14.83\" y2=\"14.83\"></line><line x1=\"14.83\" y1=\"9.17\" x2=\"9.17\" y2=\"14.83\"></line></svg>"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "text": "15-day returns",
+            "custom_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path><text x=\"12\" y=\"16\" font-size=\"10\" font-family=\"sans-serif\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">15</text></svg>"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "text": "Free shipping over ₹499",
+            "custom_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M8 10h4\"></path><path d=\"M8 14h2\"></path><path d=\"M12 10v4h2a2 2 0 0 0 2-2v-2h-4z\"></path><circle cx=\"10\" cy=\"16\" r=\"1\"></circle><circle cx=\"15\" cy=\"16\" r=\"1\"></circle></svg>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %} {% endcomment %}
+
+{%- style -%}
+  /* =======================================
+     DYNAMIC CSS VARIABLES
+     ======================================= */
+  #shopify-section-{{ section.id }} .ts-wrapper {
+    background-color: {{ section.settings.bg_color }};
+    padding-top: {{ section.settings.padding_top_desktop }}px;
+    padding-bottom: {{ section.settings.padding_bottom_desktop }}px;
+    --ts-speed: {{ section.settings.marquee_speed | default: 20 }}s;
+  }
+
+  #shopify-section-{{ section.id }} .ts-text {
+    color: {{ section.settings.text_color }};
+  }
+
+  #shopify-section-{{ section.id }} .ts-icon svg,
+  #shopify-section-{{ section.id }} .ts-icon path {
+    fill: {{ section.settings.icon_color }};
+    stroke: {{ section.settings.icon_color }};
+  }
+
+  #shopify-section-{{ section.id }} .ts-divider {
+    background-color: {{ section.settings.divider_color }};
+  }
+
+  @media(max-width: 768px) {
+    #shopify-section-{{ section.id }} .ts-wrapper {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    }
+  }
+{%- endstyle -%}
+
+<style>
+  /* =======================================
+     STATIC CSS 
+     ======================================= */
+  .ts-wrapper {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .ts-inner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: var(--page-width, 1440px);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ts-group {
+    display: flex;
+    align-items: center;
+  }
+  /* duplicate set: only shown for the seamless mobile marquee */
+  .ts-group--dupe { display: none; }
+
+  .ts-item-container {
+    display: flex;
+    align-items: center;
+  }
+
+  .ts-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 48px;
+  }
+
+  .ts-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .ts-icon svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ts-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .ts-text {
+    font-family: 'Manrope', sans-serif; /* Matching your Figma export */
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .ts-divider {
+    width: 1px;
+    height: 32px;
+    opacity: 0.3;
+  }
+
+  /* --- Responsive Rules --- */
+  @media(max-width: 990px) {
+    .ts-item {
+      padding: 0 16px;
+    }
+    .ts-text {
+      font-size: 14px;
+    }
+    .ts-icon {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  @media(max-width: 768px) {
+    /* --- Infinite marquee on mobile only --- */
+    .ts-inner {
+      justify-content: flex-start;
+      width: max-content;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      flex-wrap: nowrap;
+      overflow: visible;
+      animation: ts-marquee var(--ts-speed, 20s) linear infinite;
+      will-change: transform;
+    }
+
+    .ts-group { flex-shrink: 0; }
+    .ts-group--dupe { display: flex; } /* reveal the duplicate set so the loop is seamless */
+
+    .ts-item-container {
+      flex-shrink: 0;
+    }
+
+    .ts-item {
+      padding: 0 22px; /* even spacing between items in the marquee */
+      gap: 8px;
+    }
+
+    .ts-divider {
+      display: none; /* Hide dividers on mobile based on your screenshot */
+    }
+
+    .ts-text {
+      font-size: 13px; /* Slightly smaller for mobile fit */
+    }
+
+    .ts-icon {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  /* track is two identical sets; -50% = exactly one set, so it loops seamlessly */
+  @keyframes ts-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ts-inner { animation: none !important; }
+  }
+</style>
+
+<div class="ts-wrapper">
+  <div class="ts-inner">
+
+    <div class="ts-group">
+      {%- for block in section.blocks -%}
+        <div class="ts-item-container" {{ block.shopify_attributes }}>
+          <div class="ts-item">
+            <div class="ts-icon">
+              {%- if block.settings.custom_svg != blank -%}
+                {{ block.settings.custom_svg }}
+              {%- elsif block.settings.image != blank -%}
+                <img src="{{ block.settings.image | image_url: width: 100 }}" alt="{{ block.settings.text | escape }}" loading="lazy">
+              {%- endif -%}
+            </div>
+            {%- if block.settings.text != blank -%}
+              <p class="ts-text">{{ block.settings.text }}</p>
+            {%- endif -%}
+          </div>
+          {%- unless forloop.last -%}
+            <div class="ts-divider" aria-hidden="true"></div>
+          {%- endunless -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- comment -%} Duplicate set — hidden on desktop, revealed on mobile for a seamless loop {%- endcomment -%}
+    <div class="ts-group ts-group--dupe" aria-hidden="true">
+      {%- for block in section.blocks -%}
+        <div class="ts-item-container">
+          <div class="ts-item">
+            <div class="ts-icon">
+              {%- if block.settings.custom_svg != blank -%}
+                {{ block.settings.custom_svg }}
+              {%- elsif block.settings.image != blank -%}
+                <img src="{{ block.settings.image | image_url: width: 100 }}" alt="" loading="lazy">
+              {%- endif -%}
+            </div>
+            {%- if block.settings.text != blank -%}
+              <p class="ts-text">{{ block.settings.text }}</p>
+            {%- endif -%}
+          </div>
+          {%- unless forloop.last -%}
+            <div class="ts-divider" aria-hidden="true"></div>
+          {%- endunless -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Trust Strip",
+  "tag": "section",
+  "class": "section-trust-strip",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#3F1016"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#F5EFE6"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "SVG Icon Color",
+      "default": "#FFFFFF",
+      "info": "Applies only if SVG is coded to inherit colors (fill='currentColor')."
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider Line Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "Mobile Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Mobile Marquee"
+    },
+    {
+      "type": "range",
+      "id": "marquee_speed",
+      "min": 6,
+      "max": 60,
+      "step": 1,
+      "unit": "s",
+      "label": "Scroll speed (lower = faster)",
+      "default": 20,
+      "info": "Time for one full loop on mobile. Desktop stays static."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trust_item",
+      "name": "Trust Item",
+      "settings": [
+        {
+          "type": "html",
+          "id": "custom_svg",
+          "label": "Custom SVG HTML",
+          "info": "Paste SVG code here for crisp rendering. Overrides the image picker."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image Fallback",
+          "info": "Upload a transparent PNG if you do not have SVG code."
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Made in India"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust Strip",
+      "blocks": [
+        {
+          "type": "trust_item",
+          "settings": {
+            "text": "Made in India",
+            "custom_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"16\"></line><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\"></line><line x1=\"9.17\" y1=\"9.17\" x2=\"14.83\" y2=\"14.83\"></line><line x1=\"14.83\" y1=\"9.17\" x2=\"9.17\" y2=\"14.83\"></line></svg>"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "text": "15-day returns",
+            "custom_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path><text x=\"12\" y=\"16\" font-size=\"10\" font-family=\"sans-serif\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">15</text></svg>"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "text": "Free shipping over ₹499",
+            "custom_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M8 10h4\"></path><path d=\"M8 14h2\"></path><path d=\"M12 10v4h2a2 2 0 0 0 2-2v-2h-4z\"></path><circle cx=\"10\" cy=\"16\" r=\"1\"></circle><circle cx=\"15\" cy=\"16\" r=\"1\"></circle></svg>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
