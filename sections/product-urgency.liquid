@@ -1,0 +1,172 @@
+{% style %}
+.urgency {
+  background: linear-gradient(
+    90deg,
+    #F7F4D5 0%,
+    #6B7556 50%,
+    #F7F4D5 100%
+  );
+
+  color: #fff;
+
+  text-align: center;
+
+  padding: 18px 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+
+  flex-wrap: wrap;
+}
+
+.urgency h3 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.urgency p {
+  font-size: 13px;
+  opacity: .9;
+}
+
+.urgency-cta {
+  background: #fff;
+  color: #6B7556;
+
+  border-radius: 40px;
+
+  padding: 12px 28px;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  text-decoration: none;
+}
+
+@media(max-width:768px){
+
+  .urgency{
+    padding:24px;
+    flex-direction:column;
+  }
+
+}
+{% endstyle %}
+
+<div class="urgency">
+  <div>
+    <h3>
+      ⏳ Mother's Day Special — Limited Time Only
+    </h3>
+
+    <p>
+      Place Your Order Now for Timely Delivery 🎁
+    </p>
+  </div>
+
+
+  <form id="hero-cart-form" action="/cart/add" method="post">
+  {% assign selected_product = all_products[section.settings.product] %}
+  
+  <input 
+    type="hidden" 
+    name="id" 
+    value="{{ selected_product.selected_or_first_available_variant.id }}"
+  >
+
+  <input 
+    type="hidden" 
+    name="quantity" 
+    value="1"
+  >
+
+  <button
+  type="submit"
+  class="urgency-cta"
+  onclick="addToCartHero(event)"
+>
+  {{ section.settings.button_text }}
+</button>
+</form>
+</div>
+
+{% schema %}
+{
+  "name": "Occasion Urgency",
+  "settings": [
+      {
+  "type": "product",
+  "id": "product",
+  "label": "Select Product"
+},
+{
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Grab the Offer →"
+    },
+  ],
+  "presets": [
+    {
+      "name": "Occasion Urgency"
+    }
+  ]
+}
+{% endschema %}
+
+<script>
+async function addToCartHero(e) {
+
+  e.preventDefault();
+
+  const form = document.getElementById('hero-cart-form');
+
+  try {
+
+    const response = await fetch('/cart/add.js', {
+      method: 'POST',
+      body: new FormData(form),
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+
+    const data = await response.json();
+
+    console.log('Added:', data);
+
+    /*
+    Refresh cart
+    */
+    document.dispatchEvent(
+      new CustomEvent('cart:refresh', {
+        bubbles: true
+      })
+    );
+
+    /*
+    SHOPFLOW DRAWER OPEN
+    */
+    setTimeout(() => {
+
+      const cartTrigger =
+        document.querySelector('[href="/cart/add"]') ||
+        document.querySelector('.site-header__cart') ||
+        document.querySelector('.js-drawer-open-cart') ||
+        document.querySelector('[data-cart-toggle]');
+
+      if (cartTrigger) {
+        cartTrigger.click();
+      }
+
+    }, 300);
+
+  } catch(err) {
+
+    console.error('Cart Error:', err);
+
+  }
+}
+</script>

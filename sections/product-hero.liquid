@@ -1,0 +1,332 @@
+{% style %}
+/* Styling remains exactly as provided */
+:root {
+  --blush: #F0C4CB;
+  --rose: #C87D87;
+  --cream: #FBEAD6;
+  --sage: #6B7556;
+  --sage-beige: #F7F4D5;
+  --peach: #E5BCA9;
+  --white: #FFFAF7;
+  --dark: #2C1F1F;
+  --text-mid: #5C3D3D;
+}
+
+.hero {
+  display: flex;
+  min-height: 70vh;
+  background: linear-gradient(135deg, var(--white) 0%, var(--white) 60%, var(--cream) 100%);
+}
+
+.hero-left {
+  display: flex;
+  width: 70%;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 60px 80px 80px;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(107,117,86,.12);
+  border: 1px solid var(--sage);
+  color: var(--sage);
+  border-radius: 40px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  width: fit-content;
+  margin-bottom: 24px;
+  animation: fadeUp .6s ease both;
+}
+
+.hero-headline {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 4vw, 54px);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--dark);
+  margin-bottom: 20px;
+  animation: fadeUp .7s .1s ease both;
+}
+
+.hero-headline em {
+  font-style: italic;
+  color: var(--rose);
+}
+
+.hero-sub {
+  font-size: 17px;
+  color: var(--text-mid);
+  font-weight: 400;
+  line-height: 1.6;
+  margin-bottom: 36px;
+  animation: fadeUp .7s .2s ease both;
+}
+
+.price-block {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+  animation: fadeUp .7s .3s ease both;
+}
+
+.price-new {
+  font-family: 'Playfair Display', serif;
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.price-old {
+  font-size: 22px;
+  color: #aaa;
+  text-decoration: line-through;
+}
+
+.save-badge {
+  background: var(--sage);
+  color: #fff;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.save-note {
+  font-size: 13px;
+  color: var(--text-mid);
+  margin-bottom: 32px;
+  animation: fadeUp .7s .35s ease both;
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  background: var(--sage);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 18px 40px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 12px 36px rgba(200,125,135,.35);
+  transition: transform .2s, box-shadow .2s;
+  animation: fadeUp .7s .45s ease both;
+}
+
+.cta-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 44px rgba(200,125,135,.45);
+}
+
+.hero-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 60px 60px 20px;
+}
+
+.hero-variants {
+  display: flex;
+  gap: 10px;
+  margin: 25px;
+  margin-left: 0;
+  flex-wrap: wrap;
+  max-width: 55%;
+}
+.v-pill {
+  padding: 8px 20px;
+  border: 1px solid #ddd;
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 14px;
+  background: #fff;
+  transition: 0.3s;
+}
+.v-pill.active {
+  background: var(--sage);
+  color: #fff;
+  border-color: var(--sage);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .hero { flex-direction: column; }
+  .hero-left { width: 100%; padding: 60px 24px 40px; }
+  .hero-right { width: 100%; padding: 0 24px 40px; }
+  .hero-headline { font-size: 38px; }
+  .price-block { flex-wrap: wrap; }
+  .cta-btn { width: 100%; justify-content: center; }
+}
+
+.hero .station-tabs,
+.hero .station-tabs-tabset,
+.hero .station-tabs-tabtitle,
+.hero .station-tabs-tabpanel {
+  display: none !important;
+}
+{% endstyle %}
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="tag-pill">{{ section.settings.badge_text }}</div>
+
+    <h1 class="hero-headline">
+      {{ section.settings.title }}
+    </h1>
+
+    <div class="hero-copy">{{ section.settings.description }}</div>
+
+    {% assign hero_prod = all_products[section.settings.product] %}
+    
+    {% if hero_prod.variants.size > 1 %}
+    <div class="hero-variants">
+      {% for variant in hero_prod.variants %}
+        <div class="v-pill {% if forloop.first %}active{% endif %}" 
+             data-id="{{ variant.id }}" 
+             onclick="updateHeroSelection(this)">
+          {{ variant.title }}
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="price-block">
+      <span class="price-new">{{ section.settings.price }}</span>
+      <span class="price-old">{{ section.settings.compare_price }}</span>
+      <span class="save-badge">{{ section.settings.save_text }}</span>
+    </div>
+
+    <p class="save-note">{{ section.settings.note_text }}</p>
+
+    <form id="hero-cart-form" action="/cart/add" method="post">
+      <input type="hidden" name="id" id="HeroVariantInput" value="{{ hero_prod.selected_or_first_available_variant.id }}">
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit" class="cta-btn" onclick="addToCartHero(event)">
+        {{ section.settings.button_text }}
+      </button>
+    </form>
+  </div>
+
+  <div class="hero-right">
+    {% if section.settings.hero_image != blank %}
+      <img src="{{ section.settings.hero_image | image_url }}" alt="{{ section.settings.title }}" loading="lazy" width="70%" height="">
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product Hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+      "default": "🌷 Mother's Day Gift Kit"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Select Product"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "Title",
+      "default": "She cared for you every day. Now it's your turn."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "A complete hair care ritual she'll truly love 💛 Crafted with nature. Made for her."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero Image"
+    },
+    {
+      "type": "text",
+      "id": "price",
+      "label": "Price",
+      "default": "₹2,065"
+    },
+    {
+      "type": "text",
+      "id": "compare_price",
+      "label": "Compare Price",
+      "default": "₹2,585"
+    },
+    {
+      "type": "text",
+      "id": "save_text",
+      "label": "Save Text",
+      "default": "Save ₹520"
+    },
+    {
+      "type": "text",
+      "id": "note_text",
+      "label": "Note Text",
+      "default": "Limited Mother's Day pricing — offer ends soon"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Gift This Now 🎁"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Hero"
+    }
+  ]
+}
+{% endschema %}
+
+<script>
+function updateHeroSelection(el) {
+  // 1. UI update
+  document.querySelectorAll('.v-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+
+  // 2. Hidden field update for cart
+  const vId = el.getAttribute('data-id');
+  document.getElementById('HeroVariantInput').value = vId;
+}
+
+async function addToCartHero(e) {
+  e.preventDefault();
+  const form = document.getElementById('hero-cart-form');
+  try {
+    const response = await fetch('/cart/add.js', {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    const data = await response.json();
+    document.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true }));
+    setTimeout(() => {
+      const cartTrigger = document.querySelector('[href="/cart/add"]') || document.querySelector('.site-header__cart') || document.querySelector('.js-drawer-open-cart') || document.querySelector('[data-cart-toggle]');
+      if (cartTrigger) { cartTrigger.click(); }
+    }, 300);
+  } catch(err) {
+    console.error('Cart Error:', err);
+  }
+}
+</script>

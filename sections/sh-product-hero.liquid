@@ -1,0 +1,338 @@
+{{ 'sh-product.css' | asset_url | stylesheet_tag }}
+
+{%- assign product = product -%}
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- assign compare_price = current_variant.compare_at_price -%}
+{%- assign price = current_variant.price -%}
+{%- assign save_amount = compare_price | minus: price -%}
+{%- assign save_percent = save_amount | times: 100 | divided_by: compare_price -%}
+
+<div class="sh">
+
+  <!-- ===== HERO PRODUCT SECTION ===== -->
+  <section class="sh-fw sh-sec" style="padding-top:0;padding-bottom:56px;">
+    <div class="sh-hero-grid">
+
+      <!-- ===== GALLERY ===== -->
+      <div class="sh-gal">
+        <div class="sh-gal-main">
+          {% if save_amount > 0 %}
+            <span class="sh-badge sh-badge--sale">SAVE {{ save_amount | money_without_trailing_zeros }}</span>
+          {% endif %}
+          <span class="sh-badge sh-badge--best">⭐ BEST SELLER</span>
+          <img
+            id="sh-main-img"
+            src="{{ current_variant.featured_image | default: product.featured_image | image_url: width: 1080 }}"
+            alt="{{ product.title }}"
+            loading="eager"
+          >
+        </div>
+        <div class="sh-thumbs">
+          {% for image in product.images %}
+            <div
+              class="sh-thumb {% if forloop.first %}active{% endif %}"
+              data-fullsrc="{{ image | image_url: width: 1080 }}"
+            >
+              <img
+                src="{{ image | image_url: width: 200 }}"
+                alt="{{ image.alt | default: product.title }}"
+                loading="lazy"
+              >
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ===== PRODUCT INFO ===== -->
+      <div class="sh-info">
+
+        <div class="sh-info-tag">🇮🇳 {{ section.settings.top_badge | default: "India's 1st pH Neutral Hair Color" }}</div>
+
+        <h1 class="sh-product-title">{{ section.settings.custom_title | default: "Colour Your Grey Hair in 35 Minutes — Without Any Damage" }}</h1>
+
+        <p class="sh-product-sub">{{ section.settings.custom_subtitle | default: "Semi-permanent gel colour with 12 herbal extracts. No ammonia. No bleach. No peroxide. Lasts up to 4 weeks." }}</p>
+
+        <!-- Rating -->
+        <div class="sh-rating">
+          <div class="sh-stars">★★★★★</div>
+          <span class="sh-rating-num">{{ section.settings.rating | default: "4.6" }}</span>
+          <span class="sh-rating-cnt">({{ section.settings.review_count | default: "2,340" }} reviews)</span>
+          <span class="sh-rating-badge">✓ VERIFIED</span>
+        </div>
+
+        <!-- Price -->
+        <div class="sh-price-block">
+          <div class="sh-price-row">
+            <span class="sh-price-now" data-product-price>{{ price | money_without_trailing_zeros }}</span>
+            {% if compare_price > price %}
+              <span class="sh-price-was">{{ compare_price | money_without_trailing_zeros }}</span>
+              <span class="sh-price-off">SAVE {{ save_percent }}%</span>
+            {% endif %}
+          </div>
+          <div class="sh-price-meta">Just <strong>{{ section.settings.per_use_price | default: "₹136 per application" }}</strong> — vs ₹800+ at a salon</div>
+          <div class="sh-salon-box">
+            💰 <span><strong>{{ section.settings.salon_savings | default: "Save ₹3,000+/year" }}</strong> compared to salon hair colouring</span>
+          </div>
+        </div>
+
+        <!-- SHADE SWATCHES -->
+        <div class="sh-shade-sec">
+          <div class="sh-shade-label">Shade: <span id="sh-shade-name">{{ current_variant.title }}</span></div>
+          <div class="sh-swatches">
+            {%- for variant in product.variants -%}
+              {%- assign swatch_color = '#888' -%}
+              {%- if variant.title contains 'Dark Brown' -%}{%- assign swatch_color = '#3e2723' -%}
+              {%- elsif variant.title contains 'Black' -%}{%- assign swatch_color = '#1a1a1a' -%}
+              {%- elsif variant.title contains 'Medium Brown' -%}{%- assign swatch_color = '#6d4c41' -%}
+              {%- elsif variant.title contains 'Light Brown' -%}{%- assign swatch_color = '#8d6e63' -%}
+              {%- elsif variant.title contains 'Burgundy' -%}{%- assign swatch_color = '#7b1a3a' -%}
+              {%- endif -%}
+              <div
+                class="sh-swatch {% if variant == current_variant %}active{% endif %}"
+                data-variant-id="{{ variant.id }}"
+                data-shade-name="{{ variant.title }}"
+                data-variant-img="{{ variant.featured_image | image_url: width: 1080 }}"
+                data-price="{{ variant.price | money_without_trailing_zeros }}"
+                data-compare-price="{{ variant.compare_at_price | money_without_trailing_zeros }}"
+              >
+                <div class="sh-swatch__circle" style="background:{{ swatch_color }};"></div>
+                <div class="sh-swatch__name">{{ variant.title | split: ' ' | first }} {{ variant.title | split: ' ' | last }}</div>
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <!-- Quick Benefits -->
+        <div class="sh-qb">
+          <div class="sh-qb__item"><div class="sh-qb__icon">⏱️</div><div class="sh-qb__text">35 Min<br>Application</div></div>
+          <div class="sh-qb__item"><div class="sh-qb__icon">🛡️</div><div class="sh-qb__text">No Ammonia<br>No Bleach</div></div>
+          <div class="sh-qb__item"><div class="sh-qb__icon">🌿</div><div class="sh-qb__text">12 Herbal<br>Extracts</div></div>
+          <div class="sh-qb__item"><div class="sh-qb__icon">📅</div><div class="sh-qb__text">Lasts Up To<br>4 Weeks</div></div>
+        </div>
+
+        <!-- Dermatologist Recommendation -->
+        <div class="sh-dermat">
+          <div class="sh-dermat__avatar">Dr</div>
+          <div>
+            <div class="sh-dermat__quote">"{{ section.settings.dermat_quote | default: "I recommend Sacred Herbs to my patients who colour frequently. The pH-neutral formula doesn't disrupt the hair cuticle or irritate the scalp — making it significantly safer than conventional high-pH dyes, especially for sensitive skin." }}"</div>
+            <div class="sh-dermat__name">{{ section.settings.dermat_name | default: "Dr. Rashmi Sharma" }}</div>
+            <div class="sh-dermat__cred">{{ section.settings.dermat_cred | default: "Consultant Dermatologist · MBBS, MD (Dermatology) · 14+ yrs experience" }}</div>
+            <div class="sh-dermat__tag">👨‍⚕️ DERMATOLOGIST RECOMMENDED</div>
+          </div>
+        </div>
+
+        <!-- ADD TO CART FORM -->
+        <form id="sh-cart-form" action="/cart/add" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+
+          <div class="sh-qty-row">
+            <label>Quantity:</label>
+            <div class="sh-qty-sel">
+              <button type="button" class="sh-qty-btn" data-delta="-1">−</button>
+              <div class="sh-qty-val" id="sh-qty-val">1</div>
+              <button type="button" class="sh-qty-btn" data-delta="1">+</button>
+            </div>
+            <input type="hidden" name="quantity" value="1">
+          </div>
+
+          <div class="sh-cta-stack">
+            <button type="submit" class="sh-btn-cart">
+              <span>🛒</span>
+              Add to Cart — <span class="sh-btn-price">{{ price | money_without_trailing_zeros }}</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Buy Now (direct checkout) -->
+        <form action="/cart" method="post" style="margin-bottom:16px;">
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" name="checkout" class="sh-btn-buy">⚡ Buy It Now</button>
+        </form>
+
+        <!-- Guarantee -->
+        <div class="sh-guarantee">🛡️ 100% Satisfaction Guarantee · Easy Returns · No Questions Asked</div>
+
+        <!-- Trust Icons -->
+        <div class="sh-trust">
+          <div class="sh-trust__item"><span class="ic">🔒</span>Secure Payment</div>
+          <div class="sh-trust__item"><span class="ic">🚚</span>Free Shipping</div>
+          <div class="sh-trust__item"><span class="ic">↩️</span>Easy Returns</div>
+          <div class="sh-trust__item"><span class="ic">🐰</span>Cruelty Free</div>
+          <div class="sh-trust__item"><span class="ic">🇮🇳</span>Made in India</div>
+        </div>
+
+        <!-- Consultation -->
+        <div class="sh-consult">
+          <p><strong>Not sure which shade?</strong>Book a free 5-min expert consultation.</p>
+          <a href="{{ section.settings.consult_url | default: 'https://calendly.com/sacredherbs/30min' }}" class="sh-consult__btn" target="_blank">Book Free Call →</a>
+        </div>
+
+        <!-- Mini Reviews -->
+        <div class="sh-mini-reviews">
+          <div class="sh-mrev__title">Recent Customer Reviews</div>
+          {% for block in section.blocks %}
+            {% if block.type == 'mini_review' %}
+              <div class="sh-mrev" {{ block.shopify_attributes }}>
+                <div class="sh-mrev__quote">"{{ block.settings.quote }}"</div>
+                <div class="sh-mrev__author">
+                  <div class="sh-mrev__av">{{ block.settings.name | slice: 0 }}</div>
+                  <div>
+                    <div class="sh-mrev__name">{{ block.settings.name }} · ★★★★★</div>
+                    <div class="sh-mrev__verified">✓ Verified Buyer</div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STICKY CTA BAR ===== -->
+  <div class="sh-sticky" id="sh-sticky-bar">
+    <div class="sh-sticky__left">
+      <div class="sh-sticky__img">
+        <img src="{{ product.featured_image | image_url: width: 100 }}" alt="{{ product.title }}">
+      </div>
+      <div>
+        <div class="sh-sticky__name">pH Neutral Gel Colour</div>
+        <div class="sh-sticky__price">
+          {{ price | money_without_trailing_zeros }}
+          {% if compare_price > price %}<span>{{ compare_price | money_without_trailing_zeros }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div>
+      <button class="sh-sticky__btn">Add to Cart</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="{{ 'sh-product.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "SH Product Hero",
+  "tag": "section",
+  "class": "sh",
+  "settings": [
+    {
+      "type": "text",
+      "id": "top_badge",
+      "label": "Top Badge Text",
+      "default": "India's 1st pH Neutral Hair Color"
+    },
+    {
+      "type": "text",
+      "id": "custom_title",
+      "label": "Product Title (Benefit-led)",
+      "default": "Colour Your Grey Hair in 35 Minutes — Without Any Damage"
+    },
+    {
+      "type": "textarea",
+      "id": "custom_subtitle",
+      "label": "Product Subtitle",
+      "default": "Semi-permanent gel colour with 12 herbal extracts. No ammonia. No bleach. No peroxide. Lasts up to 4 weeks."
+    },
+    {
+      "type": "text",
+      "id": "rating",
+      "label": "Rating Score",
+      "default": "4.6"
+    },
+    {
+      "type": "text",
+      "id": "review_count",
+      "label": "Review Count",
+      "default": "2,340"
+    },
+    {
+      "type": "text",
+      "id": "per_use_price",
+      "label": "Per-Use Price Text",
+      "default": "₹136 per application"
+    },
+    {
+      "type": "text",
+      "id": "salon_savings",
+      "label": "Salon Savings Text",
+      "default": "Save ₹3,000+/year"
+    },
+    {
+      "type": "textarea",
+      "id": "dermat_quote",
+      "label": "Dermatologist Quote",
+      "default": "I recommend Sacred Herbs to my patients who colour frequently. The pH-neutral formula doesn't disrupt the hair cuticle or irritate the scalp — making it significantly safer than conventional high-pH dyes, especially for sensitive skin."
+    },
+    {
+      "type": "text",
+      "id": "dermat_name",
+      "label": "Dermatologist Name",
+      "default": "Dr. Rashmi Sharma"
+    },
+    {
+      "type": "text",
+      "id": "dermat_cred",
+      "label": "Dermatologist Credentials",
+      "default": "Consultant Dermatologist · MBBS, MD (Dermatology) · 14+ yrs experience"
+    },
+    {
+      "type": "url",
+      "id": "consult_url",
+      "label": "Consultation Booking URL"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "mini_review",
+      "name": "Mini Review",
+      "limit": 5,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Review Quote"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Reviewer Name & Location",
+          "default": "Priya S., Delhi"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SH Product Hero",
+      "blocks": [
+        {
+          "type": "mini_review",
+          "settings": {
+            "quote": "Finally a colour that doesn't leave my hair feeling like straw. Grey roots completely covered, hair feels softer than before!",
+            "name": "Priya S., Delhi"
+          }
+        },
+        {
+          "type": "mini_review",
+          "settings": {
+            "quote": "My dermatologist recommended this after years of scalp irritation. Zero itching, amazing grey coverage. Switched for good.",
+            "name": "Rekha M., Mumbai"
+          }
+        },
+        {
+          "type": "mini_review",
+          "settings": {
+            "quote": "Stopped going to the salon 8 months ago. Same results at a fraction of the cost. My hair is actually healthier now.",
+            "name": "Anita K., Bangalore"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

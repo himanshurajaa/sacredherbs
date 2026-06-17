@@ -1,0 +1,477 @@
+<div
+  id="CollectionSection"
+  data-section-id="{{ section.id }}"
+  data-section-type="collection-template"
+  {% if section.settings.parallax %}data-parallax="true"{% endif %}>
+
+  {%- if section.settings.collection_image_enable and collection.image -%}
+
+    {%- style -%}
+    .collection-hero {
+      height: {{ section.settings.collection_image_height }}px;
+    }
+    @media screen and (max-width: 768px) {
+      .collection-hero {
+        height: {{ section.settings.collection_image_height | times: 0.6 }}px;
+      }
+    }
+    {%- endstyle -%}
+
+    <div class="collection-hero">
+
+      {%- if section.settings.parallax -%}
+        <parallax-image class="parallax-container">
+          <div class="parallax-image" data-movement="15%" data-parallax-image data-angle="{{ section.settings.parallax_direction }}">
+      {%- endif -%}
+
+        {%- render 'image-element',
+          img: collection.image,
+          img_width: 2400,
+          classes: 'collection-hero__image image-fit',
+          preload: true,
+          loading: 'eager',
+        -%}
+
+      {%- if section.settings.parallax -%}
+          </div>
+        </parallax-image>
+      {%- endif -%}
+
+      <div class="collection-hero__content">
+        <div class="page-width">
+          <header class="section-header section-header--hero">
+            <h1 class="section-header__title section-header__title--medium">
+              <div class="animation-cropper">
+                <div class="animation-contents collection-title">
+                  {{ collection.title }}
+                </div>
+              </div>
+            </h1>
+          </header>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="page-width page-content">
+    {%- render 'breadcrumbs' -%}
+    {%- render 'collection-sidebar', section: section -%}
+
+    {%- unless section.settings.collection_image_enable and collection.image -%}
+      <header class="section-header">
+        <h1 class="section-header__title collection-title">
+          {{ collection.title }}
+        </h1>
+      </header>
+    {%- endunless -%}
+
+    {% render 'collection-filters',
+      collection: collection,
+      enable_sort: section.settings.enable_sort,
+      collection_tags_style: section.settings.collection_tags_style
+    %}
+
+    {%- for block in section.blocks -%}
+      {%- assign block_index = forloop.index -%}
+
+      {%- case block.type -%}
+      {%- when 'collection_description' -%}
+        {%- if collection.description != blank -%}
+          {%- unless forloop.first -%}
+            <hr class="hr--clear hr--medium" {{ block.shopify_attributes }}>
+          {%- endunless -%}
+
+          <div class="collection-description rte" {{ block.shopify_attributes }}>
+            <div class="enlarge-text">
+<div id="truncated">
+  {{ collection.description | truncatewords: 30, "... <span class='read-more-collection'>Read More</span>" }}
+</div>
+<div id="fullDescription" style="display: none">
+  {{ collection.description }}
+</div>
+            </div>
+          </div>
+
+          {%- unless forloop.last -%}
+            <hr class="hr--clear hr--small" {{ block.shopify_attributes }}>
+          {%- endunless -%}
+        {%- endif -%}
+
+      {%- when 'product_grid' -%}
+        {%- liquid
+          assign per_row = block.settings.per_row
+          assign paginate_by = per_row | times: 5
+          if block.settings.collection_subnav_style == 'inline'
+            assign paginate_by = paginate_by | minus: 1
+          endif
+        -%}
+
+        {%- paginate collection.products by paginate_by -%}
+
+        <div id="CollectionAjaxResult" {{ block.shopify_attributes }}>
+          <!-- Container that we keep appending into -->
+          <div id="CollectionAjaxContent">
+            {% render 'collection-grid',
+              collection: collection,
+              items: collection.products,
+              collection_subnav_style: block.settings.collection_subnav_style,
+              mobile_flush_grid: block.settings.mobile_flush_grid,
+              quick_shop_enable: settings.quick_shop_enable,
+              per_row: block.settings.per_row
+            %}
+          </div>
+
+          {%- if paginate.pages > 1 -%}
+            <!-- Keep pagination only for noscript users -->
+            <noscript>
+              {%- render 'pagination', paginate: paginate -%}
+            </noscript>
+
+            <!-- Infinite scroll trigger holds the next URL -->
+            <div id="InfiniteTrigger"
+                 data-next-url="{% if paginate.next %}{{ paginate.next.url }}{% endif %}">
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- endpaginate -%}
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "CollectionPage",
+    {% if collection.description != blank %}
+      "description": {{ collection.description | strip_html | json }},
+    {% endif %}
+    {% if page_image %}
+      {% assign image_size = page_image.width | append: 'x' %}
+      "image": {
+        "@type": "ImageObject",
+        "height": {{ page_image.height | json }},
+        "url": {{ page_image | img_url: image_size | prepend: "https:" | json }},
+        "width": {{ page_image.width | json }}
+      },
+    {% endif %}
+    "name": {{ collection.title | json }}
+  }
+</script>
+
+{%- comment -%}
+  Infinite Scroll JS (no jQuery)
+  - Appends ONLY product cards (prevents duplicate filters/subnav).
+  - Forces image init for lazysizes, native lazy, bgset, and <image-element>.
+{%- endcomment -%}
+<script>
+(function() {
+  var container  = document.getElementById('CollectionAjaxContent');
+  var trigger    = document.getElementById('InfiniteTrigger');
+  if (!container || !trigger) return;
+
+  var loading = false;
+  var observer;
+
+  // selectors for product cards and things we must never append
+  var ITEM_SELECTOR    = '.grid__item, [data-product-card], .product-item, .product-card';
+  var EXCLUDE_SELECTOR = '.collection__subnav, .collection-subnav, .collection-sidebar, [data-collection-filters], .section-header, .collection-description, .pagination, noscript';
+
+  function mergeQueryParams(nextUrl) {
+    try {
+      var url = new URL(nextUrl, window.location.origin);
+      var cur = new URL(window.location.href);
+      cur.searchParams.forEach(function(v, k) {
+        if (!url.searchParams.has(k)) url.searchParams.set(k, v);
+      });
+      return url.toString();
+    } catch(e) { return nextUrl; }
+  }
+
+  // Find the grid container (parent of the first product card)
+  function getGrid(root) {
+    var firstItem = root.querySelector(ITEM_SELECTOR);
+    return firstItem ? firstItem.parentElement : root;
+  }
+
+  // Remove any duplicate subnav/filters that might exist inside the grid
+  function stripDupUI(scope) {
+    // Keep the first subnav only
+    var subnavs = scope.querySelectorAll('.collection__subnav, .collection-subnav');
+    subnavs.forEach(function(n, i){ if (i > 0) n.remove(); });
+
+    // Never allow sidebars inside the grid
+    scope.querySelectorAll('.collection-sidebar, [data-collection-filters], .section-header, .collection-description').forEach(function(n){ n.remove(); });
+  }
+
+  // Re-init images (covers lazy patterns + Motion image-element)
+  function reInitAfterAppend(root) {
+    if (window.lazySizes && window.lazySizes.loader) {
+      root.querySelectorAll('img.lazyload, .lazyload, [data-bgset]').forEach(function(el){
+        try { window.lazySizes.loader.unveil(el); } catch(e){}
+      });
+    }
+    root.querySelectorAll('img').forEach(function(img){
+      var ds = img.dataset || {};
+      if (!img.getAttribute('src') && ds.src) img.setAttribute('src', ds.src);
+      if (ds.srcset) img.setAttribute('srcset', ds.srcset);
+      if (ds.sizes)  img.setAttribute('sizes', ds.sizes);
+      img.classList.add('is-loaded','loaded');
+    });
+    root.querySelectorAll('source[data-srcset]').forEach(function(src){
+      src.setAttribute('srcset', src.getAttribute('data-srcset'));
+    });
+    if (!(window.lazySizes && window.lazySizes.loader)) {
+      root.querySelectorAll('[data-bg]').forEach(function(el){
+        var u = el.getAttribute('data-bg');
+        if (u) el.style.backgroundImage = 'url(' + (u.indexOf('//')===0 ? 'https:' + u : u) + ')';
+      });
+      root.querySelectorAll('[data-bgset]').forEach(function(el){
+        var bgset = el.getAttribute('data-bgset');
+        if (bgset) {
+          var first = bgset.split(',')[0].trim().split(' ')[0];
+          if (first) el.style.backgroundImage = 'url(' + (first.indexOf('//')===0 ? 'https:' + first : first) + ')';
+        }
+      });
+    }
+    root.querySelectorAll('image-element').forEach(function(wrap){
+      var img = wrap.querySelector('img');
+      if (!img) return;
+      var ds = img.dataset || {};
+      if (!img.getAttribute('src') && ds.src) img.setAttribute('src', ds.src);
+      if (ds.srcset) img.setAttribute('srcset', ds.srcset);
+      if (ds.sizes)  img.setAttribute('sizes', ds.sizes);
+      wrap.classList.add('is-loaded');
+      img.classList.add('is-loaded','loaded');
+      img.removeAttribute('data-src'); img.removeAttribute('data-srcset');
+    });
+
+    // After appending, make sure only the first subnav remains in the whole container
+    stripDupUI(container);
+
+    document.dispatchEvent(new CustomEvent('collection:infinite:appended', { detail: { root: root }}));
+  }
+
+  // Append ONLY product cards from the fetched page
+  function appendOnlyProductCards(fromDoc) {
+    var newContent = fromDoc.querySelector('#CollectionAjaxContent');
+    if (!newContent) return false;
+
+    // never bring UI/sidebars along
+    newContent.querySelectorAll(EXCLUDE_SELECTOR).forEach(function(n){ n.remove(); });
+
+    var dest = getGrid(container);
+    var sourceItems = Array.from(newContent.querySelectorAll(ITEM_SELECTOR))
+      .filter(function(el){ return !el.closest(EXCLUDE_SELECTOR); });
+
+    if (!sourceItems.length) return false;
+
+    sourceItems.forEach(function(el){ dest.appendChild(el); });
+    return true;
+  }
+
+  function loadNext() {
+    var nextUrl = trigger.getAttribute('data-next-url');
+    if (!nextUrl || loading) return;
+
+    loading = true;
+    trigger.classList.add('is-loading');
+
+    fetch(mergeQueryParams(nextUrl), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function(r){ return r.text(); })
+      .then(function(html){
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+
+        var appended = appendOnlyProductCards(doc);
+
+        var newTrigger = doc.querySelector('#InfiniteTrigger');
+        var next = newTrigger ? newTrigger.getAttribute('data-next-url') : null;
+
+        if (appended) reInitAfterAppend(container);
+
+        if (next) {
+          trigger.setAttribute('data-next-url', next);
+          loading = false;
+          trigger.classList.remove('is-loading');
+        } else {
+          if (observer) observer.disconnect();
+          trigger.remove();
+        }
+      })
+      .catch(function(err){
+        console.error('Infinite scroll failed:', err);
+        loading = false;
+        trigger.classList.remove('is-loading');
+      });
+  }
+
+  // Auto-load when near bottom
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) loadNext();
+      });
+    }, { rootMargin: '600px 0px 0px 0px' });
+    observer.observe(trigger);
+  } else {
+    // Fallback button
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn--secondary infinite-load-more';
+    btn.textContent = 'Load more';
+    btn.addEventListener('click', loadNext);
+    trigger.appendChild(btn);
+  }
+
+  // One-time cleanup in case page 1 already rendered a duplicate inline subnav
+  stripDupUI(container);
+})();
+</script>
+
+
+<style>
+/* Hide the numbered pagination when JS is active; noscript still shows it */
+#InfiniteTrigger { height: 1px; }
+#InfiniteTrigger.is-loading::after {
+  content: 'Loading…';
+  display: block;
+  text-align: center;
+  padding: 16px;
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+/* If a subnav sneaks into later pages, don’t show duplicates */
+.collection__subnav + .collection__subnav,
+.collection-subnav + .collection-subnav { display: none; }
+
+/* Ensure appended product images are visible even if theme reveal hasn't applied yet */
+#CollectionAjaxContent image-element img,
+#CollectionAjaxContent .product-item__image img,
+#CollectionAjaxContent img.rimage__image,
+#CollectionAjaxContent img { opacity: 1 !important; visibility: visible !important; }
+</style>
+
+{% schema %}
+{
+  "name": "t:sections.main-collection.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.main-collection.settings.header_image"
+    },
+    {
+      "type": "checkbox",
+      "id": "collection_image_enable",
+      "label": "t:sections.main-collection.settings.collection_image_enable.label",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "collection_image_height",
+      "label": "t:sections.main-collection.settings.collection_image_height.label",
+      "default": 550,
+      "min": 350,
+      "max": 750,
+      "step": 100,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "parallax",
+      "label": "t:sections.main-collection.settings.parallax.label",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "parallax_direction",
+      "label": "t:sections.background-image-text.settings.parallax_direction.label",
+      "default": "top",
+      "options": [
+        { "value": "top", "label": "t:sections.background-image-text.settings.parallax_direction.options.top.label" },
+        { "value": "left", "label": "t:sections.background-image-text.settings.parallax_direction.options.left.label" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-collection.settings.header_filtering_and_sorting"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sidebar",
+      "label": "t:sections.main-collection.settings.enable_sidebar.label",
+      "default": true,
+      "info": "t:sections.main-collection.settings.enable_sidebar.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "collapsed",
+      "label": "t:sections.main-collection.settings.collapsed.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_color_swatches",
+      "label": "t:sections.main-collection.settings.enable_color_swatches.label",
+      "info": "t:sections.main-collection.settings.enable_color_swatches.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_swatch_labels",
+      "label": "t:common.enable_swatch_labels.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sort",
+      "label": "t:sections.main-collection.settings.enable_sort.label",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_description",
+      "name": "t:sections.main-collection.blocks.collection_description.name",
+      "limit": 1
+    },
+    {
+      "type": "product_grid",
+      "name": "t:sections.main-collection.blocks.products.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "collection_subnav_style",
+          "label": "t:sections.main-collection.blocks.products.settings.collection_subnav_style.label",
+          "default": "inline",
+          "options": [
+            { "value": "none",  "label": "t:sections.main-collection.blocks.products.settings.collection_subnav_style.options.none.label" },
+            { "value": "inline","label": "t:sections.main-collection.blocks.products.settings.collection_subnav_style.options.inline.label" }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "per_row",
+          "label": "t:sections.main-collection.blocks.products.settings.per_row.label",
+          "default": 4,
+          "min": 1,
+          "max": 5,
+          "step": 1
+        },
+        {
+          "type": "checkbox",
+          "id": "mobile_flush_grid",
+          "label": "t:sections.main-collection.blocks.products.settings.mobile_flush_grid.label",
+          "default": false
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+<style>
+  /* If an extra inline subnav slips in, hide any after the first */
+  #CollectionAjaxContent .collection__subnav + .collection__subnav,
+  #CollectionAjaxContent .collection-subnav + .collection-subnav { display:none !important; }
+</style>

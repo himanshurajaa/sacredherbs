@@ -1,0 +1,548 @@
+{% style %}
+.combo-section {
+  background: linear-gradient(
+    180deg,
+    var(--white) 0%,
+    var(--white) 60%,
+    var(--cream) 100%
+  );
+  position: relative;
+  overflow: hidden;
+  padding: 90px 80px;
+}
+
+/* LEFT SIDE BACKGROUND TEXT */
+.combo-section::before {
+  content: "{{ section.settings.background_text }}";
+  position: absolute;
+  right: -60px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+
+  font-family: 'Playfair Display', serif;
+  font-size: 120px;
+  font-weight: 300;
+  opacity: 0.06;
+  color: var(--rose);
+
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.section-tag {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  color: var(--rose);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-tag::before,
+.section-tag::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--blush);
+  max-width: 40px;
+}
+
+.combo-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  margin-top: 60px;
+}
+
+/* LEFT IMAGE */
+.combo-products {
+  height: 100%;
+  min-height: 650px;
+
+  background-image: url('{{ section.settings.combo_image | image_url }}');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 95%;
+}
+
+/* RIGHT */
+.combo-info {
+  position: relative;
+}
+
+.combo-tag {
+  display: inline-block;
+
+  background: var(--sage);
+  color: #fff;
+
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  padding: 6px 18px;
+  border-radius: 2px;
+
+  margin-bottom: 24px;
+}
+
+.combo-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 300;
+  color: var(--dark);
+
+  line-height: 1.08;
+  margin-bottom: 16px;
+}
+
+.combo-title em {
+  font-style: italic;
+  color: var(--rose);
+}
+
+.combo-desc {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-mid);
+
+  margin-bottom: 32px;
+}
+
+.combo-includes {
+  margin-bottom: 32px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.combo-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  font-size: 13px;
+  color: var(--dark);
+}
+
+.combo-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+
+  background: var(--rose);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+}
+
+.combo-check svg {
+  width: 10px;
+  height: 10px;
+}
+
+.combo-price-block {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 50px;
+
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.combo-mrp {
+  font-size: 12px;
+  color: var(--text-mid);
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+
+.combo-was {
+  font-size: 22px;
+  color: var(--text-mid);
+  text-decoration: line-through;
+  text-decoration-color: var(--rose);
+}
+
+.combo-now {
+  font-family: 'Playfair Display', serif;
+  font-size: 54px;
+  font-weight: 600;
+  color: var(--rose);
+  line-height: 1;
+}
+
+.save-badge {
+  background: var(--sage);
+  color: #fff;
+
+  border-radius: 8px;
+  padding: 12px 20px;
+
+  text-align: center;
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.btn-primary {
+  width: 100%;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--sage);
+  color: #fff;
+
+  text-decoration: none;
+
+  padding: 18px;
+
+  border-radius: 2px;
+
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  transition: all .2s ease;
+}
+
+.btn-primary:hover {
+  background: var(--rose);
+  transform: translateY(-2px);
+}
+
+@media(max-width:900px){
+
+  .combo-section {
+    padding: 60px 24px;
+  }
+
+  .combo-layout {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .combo-products {
+    min-height: 400px;
+  }
+
+  .combo-title {
+    font-size: 38px;
+  }
+
+  .combo-section::before {
+    display: none;
+  }
+
+}
+{% endstyle %}
+
+<section class="combo-section" id="combo">
+
+  <div class="section-tag">
+    {{ section.settings.section_label }}
+  </div>
+
+  <div class="combo-layout">
+
+    <!-- LEFT -->
+    <div class="combo-products"></div>
+
+    <!-- RIGHT -->
+    <div class="combo-info">
+
+      <span class="combo-tag">
+        {{ section.settings.combo_tag }}
+      </span>
+
+      <div class="combo-title">
+        {{ section.settings.title }}
+      </div>
+
+      <p class="combo-desc">
+        {{ section.settings.description }}
+      </p>
+
+      <div class="combo-includes">
+
+        <div class="combo-item">
+          <div class="combo-check">
+            <svg viewBox="0 0 10 8" fill="none">
+              <polyline points="1,4 3.5,6.5 9,1" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          {{ section.settings.point_1 }}
+        </div>
+
+        <div class="combo-item">
+          <div class="combo-check">
+            <svg viewBox="0 0 10 8" fill="none">
+              <polyline points="1,4 3.5,6.5 9,1" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          {{ section.settings.point_2 }}
+        </div>
+
+        <div class="combo-item">
+          <div class="combo-check">
+            <svg viewBox="0 0 10 8" fill="none">
+              <polyline points="1,4 3.5,6.5 9,1" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          {{ section.settings.point_3 }}
+        </div>
+
+        <div class="combo-item">
+          <div class="combo-check">
+            <svg viewBox="0 0 10 8" fill="none">
+              <polyline points="1,4 3.5,6.5 9,1" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          {{ section.settings.point_4 }}
+        </div>
+
+      </div>
+
+      <div class="combo-price-block">
+
+        <div class="combo-price-left">
+
+          <div>
+            <span class="combo-was">
+              {{ section.settings.old_price }}
+            </span>
+
+            <span class="combo-now">
+              {{ section.settings.new_price }}
+            </span>
+          </div>
+
+          <div class="combo-mrp">
+            {{ section.settings.price_note }}
+          </div>
+
+        </div>
+
+        <span class="save-badge">
+          {{ section.settings.save_text }}
+        </span>
+
+      </div>
+
+       <form id="hero-cart-form" action="/cart/add" method="post">
+  {% assign selected_product = all_products[section.settings.product] %}
+  
+  <input 
+    type="hidden" 
+    name="id" 
+    value="{{ selected_product.selected_or_first_available_variant.id }}"
+  >
+
+  <input 
+    type="hidden" 
+    name="quantity" 
+    value="1"
+  >
+
+  <button
+  type="submit"
+  class="btn-primary"
+  onclick="addToCartHero(event)"
+>
+  {{ section.settings.button_text }}
+</button>
+</form>
+
+    </div>
+
+  </div>
+
+</section>
+
+{% schema %}
+{
+  "name": "Occasion Combo",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_label",
+      "label": "Section Label",
+      "default": "What's Inside"
+    },
+    {
+  "type": "product",
+  "id": "product",
+  "label": "Select Product"
+},
+    {
+      "type": "text",
+      "id": "background_text",
+      "label": "Background Side Text",
+      "default": "MOTHER'S DAY"
+    },
+    {
+      "type": "image_picker",
+      "id": "combo_image",
+      "label": "Combo Image"
+    },
+    {
+      "type": "text",
+      "id": "combo_tag",
+      "label": "Combo Tag",
+      "default": "Mother's Day Combo"
+    },
+    {
+      "type": "html",
+      "id": "title",
+      "label": "Title",
+      "default": "Because she deserves care,<br><em>not chemicals.</em>"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Everything she needs to colour, protect, and maintain vibrant, healthy hair — presented as one beautiful gift."
+    },
+    {
+      "type": "text",
+      "id": "point_1",
+      "label": "Point 1",
+      "default": "No Ammonia / No PPD"
+    },
+    {
+      "type": "text",
+      "id": "point_2",
+      "label": "Point 2",
+      "default": "Gentle on Scalp"
+    },
+    {
+      "type": "text",
+      "id": "point_3",
+      "label": "Point 3",
+      "default": "Rich colour, silky texture, and a finish she'd usually have to step out for."
+    },
+    {
+      "type": "text",
+      "id": "point_4",
+      "label": "Point 4",
+      "default": "Rich colour, silky texture, and a finish she'd usually have to step out for."
+    },
+    {
+      "type": "text",
+      "id": "old_price",
+      "label": "Old Price",
+      "default": "₹2,585"
+    },
+    {
+      "type": "text",
+      "id": "new_price",
+      "label": "New Price",
+      "default": "₹2,065"
+    },
+    {
+      "type": "text",
+      "id": "price_note",
+      "label": "Price Note",
+      "default": "MRP (Value Pack)"
+    },
+    {
+      "type": "text",
+      "id": "save_text",
+      "label": "Save Badge",
+      "default": "You Save<br> ₹520"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Order on sacredherbs.in →"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Occasion Combo"
+    }
+  ]
+}
+{% endschema %}
+
+
+<script>
+async function addToCartHero(e) {
+
+  e.preventDefault();
+
+  const form = document.getElementById('hero-cart-form');
+
+  try {
+
+    const response = await fetch('/cart/add.js', {
+      method: 'POST',
+      body: new FormData(form),
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+
+    const data = await response.json();
+
+    console.log('Added:', data);
+
+    /*
+    Refresh cart
+    */
+    document.dispatchEvent(
+      new CustomEvent('cart:refresh', {
+        bubbles: true
+      })
+    );
+
+    /*
+    SHOPFLOW DRAWER OPEN
+    */
+    setTimeout(() => {
+
+      const cartTrigger =
+        document.querySelector('[href="/cart/add"]') ||
+        document.querySelector('.site-header__cart') ||
+        document.querySelector('.js-drawer-open-cart') ||
+        document.querySelector('[data-cart-toggle]');
+
+      if (cartTrigger) {
+        cartTrigger.click();
+      }
+
+    }, 300);
+
+  } catch(err) {
+
+    console.error('Cart Error:', err);
+
+  }
+}
+</script>

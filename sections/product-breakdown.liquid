@@ -1,0 +1,438 @@
+{% schema %}
+{
+  "name": "Gift Breakdown",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_tag",
+      "label": "Section Tag",
+      "default": "What's Inside"
+    },
+    {
+  "type": "product",
+  "id": "product",
+  "label": "Select Product"
+},
+    {
+      "type": "text",
+      "id": "title_before",
+      "label": "Title Before Highlight",
+      "default": "Your complete gift,"
+    },
+    {
+      "type": "text",
+      "id": "title_highlight",
+      "label": "Highlighted Text",
+      "default": "unpacked"
+    },
+    {
+      "type": "textarea",
+      "id": "section_sub",
+      "label": "Sub Text",
+      "default": "Five products. One beautiful ritual. See exactly what she's getting — and what you're saving."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Grab the Offer →"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    }
+  ],
+
+  "blocks": [
+    {
+      "type": "product_card",
+      "name": "Product Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "product_image",
+          "label": "Product Image"
+        },
+        {
+          "type": "text",
+          "id": "product_name",
+          "label": "Product Name",
+          "default": "Hair Color"
+        },
+        {
+          "type": "text",
+          "id": "new_price",
+          "label": "New Price",
+          "default": "₹545"
+        },
+        {
+          "type": "text",
+          "id": "old_price",
+          "label": "Old Price",
+          "default": "₹625"
+        }
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Gift Breakdown"
+    }
+  ]
+}
+{% endschema %}
+
+<section class="breakdown-section" id="breakdown">
+
+  <div class="section-tag">
+    {{ section.settings.section_tag }}
+  </div>
+
+  <h2 class="section-title">
+    {{ section.settings.title_before }}
+    <span class="breakdown-unpacked">
+      {{ section.settings.title_highlight }}
+    </span>
+  </h2>
+
+  <p class="section-sub">
+    {{ section.settings.section_sub }}
+  </p>
+
+  <div class="breakdown-row-wrapper">
+
+    {% for block in section.blocks %}
+      <div class="product-card" {{ block.shopify_attributes }}>
+
+        {% if block.settings.product_image != blank %}
+          <img
+            src="{{ block.settings.product_image | image_url: width: 600 }}"
+            alt="{{ block.settings.product_name }}"
+            loading="lazy"
+            width=""
+            height=""
+          >
+        {% endif %}
+
+        <div class="product-info">
+
+          <div class="name">
+            {{ block.settings.product_name }}
+          </div>
+
+          <div class="price">
+
+            <span class="new">
+              {{ block.settings.new_price }}
+            </span>
+
+            <span class="old">
+              {{ block.settings.old_price }}
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+    {% endfor %}
+
+  </div>
+
+<form id="hero-cart-form" action="/cart/add" method="post">
+  {% assign selected_product = all_products[section.settings.product] %}
+  
+  <input 
+    type="hidden" 
+    name="id" 
+    value="{{ selected_product.selected_or_first_available_variant.id }}"
+  >
+
+  <input 
+    type="hidden" 
+    name="quantity" 
+    value="1"
+  >
+
+  <button
+  type="submit"
+  class="grab-the-offer"
+  onclick="addToCartHero(event)"
+>
+  {{ section.settings.button_text }}
+</button>
+</form>
+</section>
+
+<style>
+
+/* ===== PRODUCT BREAKDOWN ===== */
+
+.breakdown-section{
+  padding: 90px 80px;
+  background: linear-gradient(
+    0deg,
+    var(--cream) 0%,
+    var(--white) 60%,
+    var(--cream) 100%
+  );
+  color: var(--dark);
+}
+
+/* TOP TAG */
+
+.breakdown-section .section-tag{
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  color: var(--rose);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breakdown-section .section-tag::before,
+.breakdown-section .section-tag::after{
+  content:'';
+  flex:1;
+  height:1px;
+  background: var(--blush);
+  max-width:40px;
+}
+
+/* TITLE */
+
+.breakdown-section .section-title{
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px,3vw,42px);
+  line-height: 1.2;
+  text-align: center;
+  margin-bottom: 16px;
+  color: var(--dark);
+}
+
+/* HIGHLIGHT */
+
+.breakdown-unpacked{
+  font-style: italic;
+  color: var(--rose);
+}
+
+/* SUBTEXT */
+
+.breakdown-section .section-sub{
+  text-align:center;
+  color: var(--text-mid);
+  font-size:16px;
+  line-height:1.7;
+  max-width:650px;
+  margin:0 auto 50px;
+}
+
+/* ROW */
+
+.breakdown-row-wrapper{
+  display:flex;
+  gap:20px;
+  overflow-x:auto;
+  padding-bottom:10px;
+  scroll-snap-type:x mandatory;
+}
+
+.breakdown-row-wrapper::-webkit-scrollbar{
+  height:6px;
+}
+
+.breakdown-row-wrapper::-webkit-scrollbar-thumb{
+  background: rgba(200,125,135,.25);
+  border-radius:20px;
+}
+
+/* CARD */
+
+.product-card{
+  min-width:240px;
+  background: var(--white);
+  border-radius:20px;
+  padding:14px;
+
+  border:1px solid rgba(200,125,135,.14);
+
+  box-shadow:
+    0 10px 30px rgba(0,0,0,.05);
+
+  scroll-snap-align:start;
+
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease;
+}
+
+.product-card:hover{
+  transform: translateY(-6px);
+
+  box-shadow:
+    0 18px 40px rgba(200,125,135,.18);
+}
+
+/* IMAGE */
+
+.product-card img{
+  width:100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+
+  border-radius:16px;
+
+  background: var(--blush);
+}
+
+/* INFO */
+
+.product-info{
+  margin-top:14px;
+}
+
+/* NAME */
+
+.name{
+  font-size:15px;
+  font-weight:600;
+  color: var(--dark);
+  margin-bottom:8px;
+}
+
+/* PRICE */
+
+.price{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.price .new{
+  color: var(--sage);
+  font-weight:700;
+  font-size:15px;
+}
+
+.price .old{
+  color: var(--text-mid);
+  text-decoration:line-through;
+  opacity:.7;
+  font-size:13px;
+}
+
+/* BUTTON */
+
+.grab-the-offer{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+
+  margin-top:24px;
+
+  padding:15px 28px;
+  border-radius:999px;
+
+  background: var(--rose);
+  color: var(--white);
+
+  text-decoration:none;
+
+  font-size:15px;
+  font-weight:600;
+
+  box-shadow:
+    0 10px 25px rgba(200,125,135,.25);
+
+  transition: all .25s ease;
+}
+
+.grab-the-offer:hover{
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 16px 35px rgba(200,125,135,.35);
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+  .breakdown-section{
+    padding:60px 20px;
+  }
+
+  .product-card{
+    min-width:200px;
+  }
+
+  .breakdown-section .section-title{
+    font-size:32px;
+  }
+
+}
+
+</style>
+
+
+<script>
+async function addToCartHero(e) {
+
+  e.preventDefault();
+
+  const form = document.getElementById('hero-cart-form');
+
+  try {
+
+    const response = await fetch('/cart/add.js', {
+      method: 'POST',
+      body: new FormData(form),
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+
+    const data = await response.json();
+
+    console.log('Added:', data);
+
+    /*
+    Refresh cart
+    */
+    document.dispatchEvent(
+      new CustomEvent('cart:refresh', {
+        bubbles: true
+      })
+    );
+
+    /*
+    SHOPFLOW DRAWER OPEN
+    */
+    setTimeout(() => {
+
+      const cartTrigger =
+        document.querySelector('[href="/cart/add"]') ||
+        document.querySelector('.site-header__cart') ||
+        document.querySelector('.js-drawer-open-cart') ||
+        document.querySelector('[data-cart-toggle]');
+
+      if (cartTrigger) {
+        cartTrigger.click();
+      }
+
+    }, 300);
+
+  } catch(err) {
+
+    console.error('Cart Error:', err);
+
+  }
+}
+</script>

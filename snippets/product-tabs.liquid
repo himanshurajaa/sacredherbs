@@ -1,0 +1,82 @@
+<div class="product_tabs_sec">
+  <ul class="tabs11">
+    <li class="active" rel="Description_tab1"><span>Description</span></li>
+    <li rel="Ingredients_tab2"><span>Ingredients & Benefits</span></li>
+    <li rel="HowToUs_tab3"><span>How & how much to use?</span></li>
+    <li rel="Safe_tab4"><span>Is it safe?</span></li>
+  </ul>
+  <div class="tab_container11">
+    <h3 class="d_active tab_drawer_heading11" rel="Description_tab1">Description</h3>
+    <div id="Description_tab1" class="tab_content11">
+      {% render 'description-tab' %}
+    </div>
+    <!-- #tab1 -->
+  <h3 class="tab_drawer_heading11" rel="Ingredients_tab2">Ingredients & Benefits</h3>
+  <div id="Ingredients_tab2" class="tab_content11">
+    {% render 'ingredients-benefits-tab' %}
+  </div>
+  <!-- #tab2 -->
+  <h3 class="tab_drawer_heading11" rel="HowToUs_tab3">How & how much to use?</h3>
+  <div id="HowToUs_tab3" class="tab_content11">
+    {% if product.template_suffix == 'template_2' %}
+    <div class="p_howToUse_tab">
+       <p><b>Step 1: Choose the Right Shade</b><br>
+        Pick a shade that’s closest to your natural hair color. Sacred Herbs® has a bleach-free developer Gel, so it won’t lighten dark hair but will beautifully cover greys and blend with your base tone.</p>
+        <p style="margin-bottom:0;"><b>Step 2: Mix It Right</b><br>
+        In a non-metallic bowl, mix:</p>
+        <ul>
+        	<li>1 full powder bottle (10g)</li>
+        	<li>With half bottle of gel (80ml). Use 2 full measuring cups provided for accuracy.</li>
+        </ul>
+        <p><b>Step 3: Apply Globally (First-Time Users)</b><br>
+        Always apply color from roots to ends during your first application. This helps rebalance your scalp and hair to adapt to our gentle, pH-neutral formula.</p>
+        <p><b>Step 4: Let It Develop</b><br>
+        Leave the color on for 35 minutes. Use a shower cap or mild heat for better pigment absorption (especially in winter).</p>
+        <p><b>Step 5: Rinse & Care</b><br>
+        Rinse thoroughly with regular water.<br>
+        Follow with Sacred Herbs® ColorLock Shampoo and ColorLock Conditioner for longer-lasting results and added nourishment. Apply ColorLock leave in Serum everyday on wet hair to avoid hair breakage and improve wet combing and UV protection.</p>
+        <p style="margin-bottom:0;"><b>Pro Tips:</b></p>
+        <ul>
+        	<li>Avoid oiling for 3–4 days post-color.</li>
+        	<li>Always do a patch test before application.</li>
+        	<li>Don’t start with a root touch-up—go global first. </li>
+        	<li>Henna-treated hair may require a few applications for the color to show and settle evenly.</li>
+        	<li>Previously bleached or chemically treated hair might absorb more pigment, leading to a darker result initially.</li>
+        	<li>For best results, apply every 3–4 weeks in sync with your grey growth.</li>
+        </ul>
+      </div>
+    {% else %}
+    <div class="p_howToUse_tab">
+      <div class="video_d">
+        <iframe width="560" height="315" src="https://www.youtube.com/embed/MdOrs9V-PrM?si=oLD9hRrsdPa-FyWO" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen=""></iframe>
+      </div>
+      <p><b>For Root Touch Up:</b><br> ¼ Gel (1 Cup) + 1/2 Powder Bottle (5grams)</p>
+      <p><b>For Shoulder length:</b><br> ½ Gel (2 Cups) + 1 Full Powder Bottle (10grams)</p>
+      <p><b>For Mid-back length:</b><br> Full Gel Bottle + 2 Full Powder Bottles (20grams)</p>
+      <p>Estimations are not advisable, as a too thick or too watery solution will not give the desired results. Apply the mixed paste on baby hair, roots, and lengths requiring coloring."</p>
+    </div>
+    {% endif %}
+  </div>
+  <!-- #tab3 -->
+  <h3 class="tab_drawer_heading11" rel="Safe_tab4">Is it safe ?</h3>
+  <div id="Safe_tab4" class="tab_content11">
+    <div class="p_safe_tab">
+      <p>Yes, Sacred Herbs® Hair Color is formulated to be safe for all hair types, ensuring a gentle coloring experience for everyone.</p>
+      <p>Sacred Herbs® Hair Color takes pride in being the 1st bleach-free developer Gel. The developer gel is formulated to deliver vibrant color without the harsh effects of bleach.</p>
+    </div>
+    </div>
+  <!-- #tab4 --> 
+</div>
+<!-- .tab_container -->
+</div>
+
+ {% if product.template_suffix == 'template_2' %}
+ <div class="video_d video_template">
+  <iframe width="560" height="315" src="https://www.youtube.com/embed/MdOrs9V-PrM?si=oLD9hRrsdPa-FyWO" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen=""></iframe>
+</div>
+{% endif %}
+
+<div class="fourIconImg">
+  <img src="https://cdn.shopify.com/s/files/1/0587/1206/4151/files/image_6.png?v=1746614653">
+</div>
+
